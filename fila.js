@@ -37,7 +37,7 @@
         const itens = (await Fila.todos()).sort((a, b) => String(a.criado_em || a.hora_celular || "").localeCompare(String(b.criado_em || b.hora_celular || "")));
         for (const envio of itens) {
           try {
-            const resp = await fetch(window.CONFIG.ENVIO_URL, {
+            const resp = await fetch(envio.envio_url || window.CONFIG.ENVIO_URL, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(Object.assign({}, envio, { tentativa_em: new Date().toISOString() })),

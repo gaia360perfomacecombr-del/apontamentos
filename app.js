@@ -48,7 +48,7 @@
 
   $("marca").textContent = C.EMPRESA;
   $("empresa").textContent = C.SISTEMA;
-  if (!tarefa) { $("semTarefa").classList.remove("oculto"); return; }
+  if (!tarefa || C.ERRO_EMPRESA) { $("semTarefa").classList.remove("oculto"); return; }
 
   // ---------- utilidades ----------
   const num = (id) => ($(id) && $(id).value !== "" ? Number($(id).value) : null);
@@ -200,6 +200,7 @@
     Fila.guardar({
       id: novoId(),
       evento: "inicio",
+      emp: C.EMP, envio_url: C.ENVIO_URL,
       criado_em: inicio.registrado_em,
       tipo, tarefa, nome_tarefa: nomeTarefa, data_tarefa: dataTarefa, data_fim_prevista: dataFim,
       dia: inicio.dia,
@@ -493,6 +494,7 @@
       id: novoId(),
       versao: 2,
       evento: "conclusao",
+      emp: C.EMP, envio_url: C.ENVIO_URL,
       final: final,
       tipo_envio: final ? "Conclusão da tarefa" : "Fim do dia",
       dia: inicio.dia || hojeISO(),

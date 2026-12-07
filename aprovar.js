@@ -3,6 +3,10 @@
   const C = window.CONFIG;
   const chave = new URLSearchParams(location.search).get("k") || "";
   $("marca").textContent = C.EMPRESA;
+  if (C.ERRO_EMPRESA) {
+    document.getElementById("quem").textContent = "Link com empresa desconhecida. Peça um link novo ao escritório.";
+    return;
+  }
 
   function aviso(msg, tipo) {
     $("aviso").textContent = msg || "";
