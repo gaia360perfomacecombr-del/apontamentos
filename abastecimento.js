@@ -70,7 +70,7 @@
     if (!C.PECAS_URL || !navigator.onLine) return;
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
-      const r = await fetch(C.PECAS_URL + (C.PECAS_URL.includes("?") ? "&" : "?") + "tipo=frota", { signal: ctl.signal, cache: "no-store" });
+      const r = await fetch(C.PECAS_URL + (C.PECAS_URL.includes("?") ? "&" : "?") + "tipo=frota&k=" + encodeURIComponent(chave), { signal: ctl.signal, cache: "no-store" });
       clearTimeout(t);
       const lista = await r.json();
       if (Array.isArray(lista)) { frota = lista.filter((f) => f && f.nome); guardarLocal(CHAVE_FROTA, { quando: new Date().toISOString(), lista: frota }); }
