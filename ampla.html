@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=20">
+<link rel="stylesheet" href="estilo.css?v=21">
 <style>
   .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
   .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
@@ -16,15 +16,24 @@
   .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .duas .campo { margin: 0; }
   select { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }
-  .buscaPecas { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(0,0,0,.15); }
-  #buscaLocal { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; box-sizing: border-box; }
-  .escolhido { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; border: 1px solid #9cc2a8; border-radius: 10px; background: #eef6f0; font-weight: bold; }
-  .buscaPecas input { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; box-sizing: border-box; }
   .resultadosPeca { margin-top: 8px; max-height: 260px; overflow-y: auto; }
   .itemPeca { display: block; width: 100%; text-align: left; font: inherit; padding: 11px 12px; margin: 0 0 6px; border: 1px solid #d6ddd8; border-radius: 10px; background: #f6f8f6; cursor: pointer; }
   .itemPeca:active { background: #e4ebe6; }
   .peca h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .tirar { font: inherit; font-size: .85rem; font-weight: normal; padding: 4px 8px; border: 1px solid #d0b0a8; border-radius: 8px; background: #fff; color: #8a3a2a; cursor: pointer; }
+
+  .linhaPeca { border: 1px solid #e1e6e2; border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
+  .linhaTopo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .linhaTopo label { font-weight: bold; }
+  .linhaPeca .campo { margin: 10px 0 0; }
+  .suspenso { position: relative; }
+  .suspensoBotao { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font: inherit; text-align: left; padding: 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; cursor: pointer; }
+  .suspensoBotao .vazio { color: #888; }
+  .suspensoBotao .seta { color: #4e6e5d; }
+  .suspensoPainel { margin-top: 6px; border: 1px solid #c9d4cc; border-radius: 10px; padding: 8px; background: #fbfcfb; }
+  .suspensoBusca { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; margin-bottom: 8px; }
+  .suspensoLista { max-height: 240px; overflow-y: auto; }
+  #maisPeca { width: 100%; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -68,13 +77,9 @@
         <label class="opcao"><input type="radio" name="tipoSaida" value="Obra do grupo" id="saidaGrupo"><span><b>Obra do grupo</b><span class="dica">Entrega para um empreendimento nosso.</span></span></label>
         <label class="opcao"><input type="radio" name="tipoSaida" value="Venda a terceiros" id="saidaVenda"><span><b>Venda a terceiros</b><span class="dica">Cliente de fora do grupo.</span></span></label>
         <div class="campo oculto" id="campoDestino">
-          <label for="buscaLocal">Local de aplicação <span class="dica">(empreendimento)</span></label>
+          <label>Local de aplicação <span class="dica">(empreendimento)</span></label>
           <input type="hidden" id="destino">
-          <div id="localEscolhido" class="escolhido oculto"><span id="localNome"></span><button type="button" class="tirar" id="trocarLocal">trocar</button></div>
-          <div id="caixaLocal">
-            <input id="buscaLocal" type="search" placeholder="Digite parte do nome (ex.: horizonte)" autocomplete="off">
-            <div id="resultadosLocal" class="resultadosPeca"></div>
-          </div>
+          <div id="suspensoLocal"></div>
         </div>
         <div class="campo oculto" id="campoCliente">
           <label for="cliente">Cliente <span class="dica">(nome e CPF/CNPJ)</span></label>
@@ -90,12 +95,7 @@
       <section class="cartao">
         <h2 id="pecasTitulo">Peças</h2>
         <div id="pecas"></div>
-        <p class="dica oculto" id="semPecas">Nenhuma peça escolhida ainda. Busque abaixo e toque na peça para incluir.</p>
-        <div class="campo buscaPecas">
-          <label for="buscaPeca">Incluir outra peça</label>
-          <input id="buscaPeca" type="search" placeholder="Digite parte do nome (ex.: manilha)" autocomplete="off">
-          <div id="resultadosPeca" class="resultadosPeca"></div>
-        </div>
+        <button type="button" class="botao sec" id="maisPeca">+ Adicionar outra peça</button>
       </section>
 
       <section class="cartao">
@@ -133,8 +133,8 @@
   <button class="botao" id="principal" type="button">Enviar</button>
 </div>
 
-<script src="config.js?v=20"></script>
-<script src="fila.js?v=20"></script>
-<script src="ampla.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="fila.js?v=21"></script>
+<script src="ampla.js?v=21"></script>
 </body>
 </html>

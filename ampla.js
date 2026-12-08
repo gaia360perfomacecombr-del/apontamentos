@@ -106,80 +106,92 @@
     ["saidaGrupo", "saidaVenda"].forEach((id) => $(id).addEventListener("change", aplicarTipo));
   }
 
-  // peças: as do link + as escolhidas na busca do catálogo
-  function desenharPeca(p, i, removivel) {
-    const d = document.createElement("div");
-    d.className = "peca";
-    d.id = "peca" + i;
-    const h = document.createElement("h3");
-    h.textContent = p.nome + (p.un ? " (" + p.un + ")" : "");
-    if (removivel) {
-      const x = document.createElement("button");
-      x.type = "button"; x.className = "tirar"; x.textContent = "✕ tirar";
-      x.addEventListener("click", () => { p.removido = true; d.remove(); salvarRascunho(); atualizarSemPecas(); filtrarCatalogo(); });
-      h.appendChild(x);
-    }
-    d.appendChild(h);
-    const campo = (id, rot) => {
-      const c = document.createElement("div");
-      c.className = "campo";
-      c.innerHTML = '<label></label><input type="number" inputmode="decimal" step="any" min="0">';
-      c.querySelector("label").textContent = rot;
-      c.querySelector("label").htmlFor = id;
-      c.querySelector("input").id = id;
-      return c;
+  // ---------- campo suspenso com filtro (usado no tipo de peça e no local de aplicação) ----------
+  const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const abertos = new Set();
+  document.addEventListener("click", (ev) => { abertos.forEach((s) => { if (!s.el.contains(ev.target)) s.fechar(); }); });
+  function criarSuspenso(cfg) {
+    // cfg: { vazio, opcoes: () => [{ valor, rotulo }], vazioLista, aoEscolher(op) }
+    const el = document.createElement("div"); el.className = "suspenso";
+    const botao = document.createElement("button"); botao.type = "button"; botao.className = "suspensoBotao";
+    const painel = document.createElement("div"); painel.className = "suspensoPainel oculto";
+    const busca = document.createElement("input"); busca.type = "search"; busca.className = "suspensoBusca";
+    busca.placeholder = "Digite para filtrar"; busca.autocomplete = "off";
+    const lista = document.createElement("div"); lista.className = "suspensoLista";
+    painel.append(busca, lista); el.append(botao, painel);
+    let atual = null;
+    const s = { el,
+      definir(op) { atual = op; botao.innerHTML = ""; const t = document.createElement("span"); t.textContent = op ? op.rotulo : cfg.vazio; t.className = op ? "" : "vazio"; botao.append(t, Object.assign(document.createElement("span"), { textContent: "▾", className: "seta" })); },
+      valor() { return atual; },
+      abrir() { abertos.forEach((o) => o !== s && o.fechar()); painel.classList.remove("oculto"); abertos.add(s); busca.value = ""; filtrar(); setTimeout(() => busca.focus(), 30); },
+      fechar() { painel.classList.add("oculto"); abertos.delete(s); }
     };
-    if (forma === "producao") {
-      const g = document.createElement("div"); g.className = "duas";
-      g.append(campo("q" + i, "Peças boas"), campo("p" + i, "Perdas"));
-      d.appendChild(g);
-    } else {
-      d.appendChild(campo("q" + i, forma === "expedicao" ? "Quantidade na carga" : "Quantidade contada"));
+    function filtrar() {
+      const q = semAcento(busca.value).trim();
+      const ops = cfg.opcoes().filter((o) => !q || semAcento(o.rotulo).includes(q));
+      lista.innerHTML = "";
+      if (!ops.length) { lista.innerHTML = '<p class="dica">' + (q ? "Nada encontrado com esse nome." : cfg.vazioLista()) + "</p>"; return; }
+      ops.forEach((o) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "itemPeca"; b.textContent = o.rotulo;
+        b.addEventListener("click", (ev) => { ev.stopPropagation(); s.definir(o); s.fechar(); cfg.aoEscolher(o); });
+        lista.appendChild(b);
+      });
     }
-    $("pecas").appendChild(d);
-    return d;
+    busca.addEventListener("input", filtrar);
+    botao.addEventListener("click", (ev) => { ev.stopPropagation(); painel.classList.contains("oculto") ? s.abrir() : s.fechar(); });
+    s.definir(null);
+    return s;
   }
-  const ativas = () => pecas.filter((p) => !p.removido);
-  function atualizarSemPecas() { $("semPecas").classList.toggle("oculto", ativas().length > 0); }
-  pecas.forEach((p, i) => desenharPeca(p, i, false));
-  atualizarSemPecas();
 
-  // catálogo de peças cadastradas (busca com filtro). Guarda no celular para funcionar sem sinal.
+  // ---------- peças: cada linha = tipo de peça (suspenso) + quantidade ----------
   const CHAVE_CAT = "ampla:catalogo";
   let catalogo = (lerLocal(CHAVE_CAT) || {}).lista || [];
-  const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  function adicionarDoCatalogo(item, focar) {
-    const ja = pecas.find((p) => !p.removido && (p.id ? p.id === item.id : p.nome === item.nome));
-    if (ja) { const el = $("q" + pecas.indexOf(ja)); if (el && focar) el.focus(); return; }
-    const p = { nome: item.nome, id: item.id || "", un: item.un || "", extra: true };
-    pecas.push(p);
-    desenharPeca(p, pecas.length - 1, true);
-    atualizarSemPecas();
-    salvarRascunho();
-    if (focar) { const el = $("q" + (pecas.length - 1)); if (el) el.focus(); }
+  const chavePeca = (p) => (p.id || p.nome);
+  function todasPecas() {
+    const m = new Map();
+    catalogo.forEach((c) => m.set(chavePeca(c), c));
+    pecas.forEach((p) => { if (!m.has(chavePeca(p))) m.set(chavePeca(p), { nome: p.nome, id: p.id, un: p.un }); });
+    return Array.from(m.values()).sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
   }
-  function filtrarCatalogo() {
-    const q = semAcento($("buscaPeca").value).trim();
-    const usadas = new Set(ativas().map((p) => p.id || p.nome));
-    const lista = catalogo.filter((c) => !usadas.has(c.id || c.nome) && (!q || semAcento(c.nome).includes(q)));
-    const box = $("resultadosPeca");
-    box.innerHTML = "";
-    if (!catalogo.length) {
-      box.innerHTML = '<p class="dica">' + (navigator.onLine ? "Carregando a lista de peças…" : "Sem sinal: a lista de peças aparece quando o celular tiver sinal uma vez.") + "</p>";
-      return;
-    }
-    if (!lista.length) { box.innerHTML = '<p class="dica">Nenhuma peça encontrada com esse nome.</p>'; return; }
-    lista.slice(0, 30).forEach((c) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "itemPeca";
-      b.textContent = "+ " + c.nome + (c.un ? " (" + c.un + ")" : "");
-      b.addEventListener("click", () => { adicionarDoCatalogo(c, true); $("buscaPeca").value = ""; filtrarCatalogo(); });
-      box.appendChild(b);
+  const rotuloPeca = (p) => p.nome + (p.un ? " (" + p.un + ")" : "");
+  const linhas = [];
+  const ativas = () => linhas.filter((l) => !l.removida);
+  function atualizarRemover() { const n = ativas().length; ativas().forEach((l) => l.tirar.classList.toggle("oculto", n < 2)); }
+  function novaLinha(peca, q, pe) {
+    const idx = linhas.length;
+    const l = { idx, peca: peca || null, removida: false };
+    const d = document.createElement("div"); d.className = "linhaPeca";
+    const topo = document.createElement("div"); topo.className = "linhaTopo";
+    const rot = document.createElement("label"); rot.textContent = "Tipo de peça";
+    l.tirar = document.createElement("button"); l.tirar.type = "button"; l.tirar.className = "tirar"; l.tirar.textContent = "✕ tirar";
+    l.tirar.addEventListener("click", () => { l.removida = true; d.remove(); atualizarRemover(); salvarRascunho(); });
+    topo.append(rot, l.tirar);
+    l.sus = criarSuspenso({
+      vazio: "Escolha a peça",
+      opcoes: () => { const usadas = new Set(ativas().filter((o) => o !== l && o.peca).map((o) => chavePeca(o.peca))); return todasPecas().filter((p) => !usadas.has(chavePeca(p))).map((p) => ({ valor: p, rotulo: rotuloPeca(p) })); },
+      vazioLista: () => navigator.onLine ? "Nenhuma peça cadastrada ainda. Avise o escritório." : "Sem sinal: a lista aparece quando o celular tiver sinal uma vez.",
+      aoEscolher: (o) => { l.peca = o.valor; salvarRascunho(); mostrarErro(""); const el = $("q" + idx); if (el) el.focus(); }
     });
-    if (lista.length > 30) box.insertAdjacentHTML("beforeend", '<p class="dica">Mais ' + (lista.length - 30) + ' peças: digite parte do nome para filtrar.</p>');
+    if (l.peca) l.sus.definir({ valor: l.peca, rotulo: rotuloPeca(l.peca) });
+    const campo = (id, rotulo, valor) => {
+      const c = document.createElement("div"); c.className = "campo";
+      c.innerHTML = '<label></label><input type="number" inputmode="decimal" step="any" min="0" class="qtd">';
+      c.querySelector("label").textContent = rotulo; c.querySelector("label").htmlFor = id;
+      const i = c.querySelector("input"); i.id = id; if (valor != null && valor !== "") i.value = valor;
+      return c;
+    };
+    const g = document.createElement("div"); g.className = forma === "producao" ? "duas" : "";
+    if (forma === "producao") g.append(campo("q" + idx, "Peças boas", q), campo("p" + idx, "Perdas", pe));
+    else g.append(campo("q" + idx, forma === "expedicao" ? "Quantidade de peças" : "Quantidade contada", q));
+    d.append(topo, l.sus.el, g);
+    $("pecas").appendChild(d);
+    linhas.push(l);
+    atualizarRemover();
+    return l;
   }
+  $("maisPeca").addEventListener("click", (ev) => { ev.stopPropagation(); const l = novaLinha(null); salvarRascunho(); l.sus.abrir(); });
   async function carregarCatalogo() {
-    if (!C.PECAS_URL || !navigator.onLine) { filtrarCatalogo(); return; }
+    if (!C.PECAS_URL || !navigator.onLine) return;
     try {
       const ctl = new AbortController();
       const t = setTimeout(() => ctl.abort(), 8000);
@@ -191,34 +203,19 @@
         guardarLocal(CHAVE_CAT, { quando: new Date().toISOString(), lista: catalogo });
       }
     } catch (e) { /* sem resposta: fica com a lista guardada */ }
-    filtrarCatalogo();
   }
-  $("buscaPeca").addEventListener("input", filtrarCatalogo);
 
-  // local de aplicação (empreendimentos do grupo), em forma de busca. Também guarda no celular.
+  // ---------- local de aplicação (empreendimentos do grupo), também em suspenso ----------
   const CHAVE_LOC = "ampla:locais";
   const LOCAIS_PADRAO = ["Bosque dos Ipês I", "Bosque dos Ipês 2", "Bosque dos Ipês 3", "Corporativo", "Novo Horizonte 6", "Novo Horizonte 7", "Vitória"];
   let locais = (lerLocal(CHAVE_LOC) || {}).lista || LOCAIS_PADRAO;
-  function mostrarLocal() {
-    const v = $("destino").value;
-    $("localNome").textContent = v ? "📍 " + v : "";
-    $("localEscolhido").classList.toggle("oculto", !v);
-    $("caixaLocal").classList.toggle("oculto", !!v);
-    if (!v) filtrarLocais();
-  }
-  function filtrarLocais() {
-    const q = semAcento($("buscaLocal").value).trim();
-    const lista = locais.filter((n) => !q || semAcento(n).includes(q));
-    const box = $("resultadosLocal");
-    box.innerHTML = "";
-    if (!lista.length) { box.innerHTML = '<p class="dica">Nenhum empreendimento com esse nome.</p>'; return; }
-    lista.forEach((n) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "itemPeca"; b.textContent = n;
-      b.addEventListener("click", () => { $("destino").value = n; $("buscaLocal").value = ""; mostrarLocal(); salvarRascunho(); mostrarErro(""); });
-      box.appendChild(b);
-    });
-  }
+  const susLocal = criarSuspenso({
+    vazio: "Escolha o empreendimento",
+    opcoes: () => locais.map((n) => ({ valor: n, rotulo: n })),
+    vazioLista: () => "Nenhum empreendimento na lista.",
+    aoEscolher: (o) => { $("destino").value = o.valor; salvarRascunho(); mostrarErro(""); }
+  });
+  $("suspensoLocal").appendChild(susLocal.el);
   async function carregarLocais() {
     if (!C.PECAS_URL || !navigator.onLine) return;
     try {
@@ -229,18 +226,18 @@
       const lista = (await r.json()).map((x) => x && x.nome).filter(Boolean);
       if (lista.length) { locais = lista; guardarLocal(CHAVE_LOC, { quando: new Date().toISOString(), lista }); }
     } catch (e) { /* fica com a lista guardada */ }
-    if (!$("destino").value) filtrarLocais();
   }
-  $("buscaLocal").addEventListener("input", filtrarLocais);
-  $("trocarLocal").addEventListener("click", () => { $("destino").value = ""; mostrarLocal(); salvarRascunho(); $("buscaLocal").focus(); });
 
-  // rascunho no celular (não perde o que digitou se fechar)
+  // ---------- rascunho no celular (não perde o que digitou se fechar) ----------
   const chaveRascunho = "ampla:" + forma + ":" + tarefa;
-  const campos = () => Array.from(document.querySelectorAll("#form input:not([type=file]):not([type=radio]):not(#buscaPeca):not(#buscaLocal), #form textarea, #form select"));
+  const campos = () => Array.from(document.querySelectorAll("#form input:not([type=file]):not([type=radio]):not(.qtd):not(.suspensoBusca), #form textarea, #form select"));
   (function restaurar() {
     const r = lerLocal(chaveRascunho) || {};
-    (r.__extras || []).forEach((x) => adicionarDoCatalogo(x, false));
+    if (Array.isArray(r.__linhas) && r.__linhas.length) r.__linhas.forEach((x) => novaLinha(x.peca, x.q, x.p));
+    else if (pecas.length) pecas.forEach((p) => novaLinha({ nome: p.nome, id: p.id, un: p.un }));
+    else novaLinha(null);
     campos().forEach((el) => { if (r[el.id] != null && r[el.id] !== "") el.value = r[el.id]; });
+    if ($("destino").value) susLocal.definir({ valor: $("destino").value, rotulo: $("destino").value });
     if (r.tipoSaida) { const el = document.querySelector('input[name=tipoSaida][value="' + r.tipoSaida + '"]'); if (el) { el.checked = true; el.dispatchEvent(new Event("change")); } }
   })();
   $("form").addEventListener("input", salvarRascunho);
@@ -250,7 +247,7 @@
     campos().forEach((el) => (r[el.id] = el.value));
     const t = document.querySelector("input[name=tipoSaida]:checked");
     if (t) r.tipoSaida = t.value;
-    r.__extras = pecas.filter((p) => p.extra && !p.removido).map((p) => ({ nome: p.nome, id: p.id, un: p.un }));
+    r.__linhas = ativas().map((l) => ({ peca: l.peca, q: ($("q" + l.idx) || {}).value || "", p: ($("p" + l.idx) || {}).value || "" }));
     guardarLocal(chaveRascunho, r);
   }
 
@@ -303,21 +300,32 @@
 
   // ---------- validação ----------
   function itens() {
-    return pecas.map((p, i) => p.removido ? null : ({
-      peca: p.nome, peca_id: p.id, unidade: p.un,
-      quantidade: num($("q" + i)),
-      perdas: forma === "producao" ? num($("p" + i)) : null
-    })).filter(Boolean);
+    return ativas().filter((l) => l.peca).map((l) => ({
+      peca: l.peca.nome, peca_id: l.peca.id || "", unidade: l.peca.un || "",
+      quantidade: num($("q" + l.idx)),
+      perdas: forma === "producao" ? num($("p" + l.idx)) : null
+    }));
+  }
+  function conferirLinhas() {
+    const at = ativas();
+    for (let k = 0; k < at.length; k++) {
+      const l = at[k];
+      const temNumero = num($("q" + l.idx)) !== null || (forma === "producao" && num($("p" + l.idx)) !== null);
+      if (!l.peca && temNumero) return "Escolha o tipo de peça na linha " + (k + 1) + ".";
+    }
+    if (!at.some((l) => l.peca)) return "Escolha o tipo de pelo menos uma peça.";
+    return "";
   }
   function validar() {
     const lista = itens();
+    const erroLinhas = conferirLinhas();
     if (forma === "producao") {
       const e = $("entrada").value, s = $("saida").value;
       if (!e) return "Preencha a hora de início do turno.";
       if (!s) return "Preencha a hora de fim do turno.";
       if (minutos(s) <= minutos(e)) return "O fim precisa ser depois do início (" + e + ").";
       if (minutos(s) > minutos(agoraHHMM()) + 2) return "O fim não pode ser depois de agora (" + agoraHHMM() + ").";
-      if (!lista.length) return "Escolha pelo menos uma peça na lista.";
+      if (erroLinhas) return erroLinhas;
       if (!lista.some((x) => (x.quantidade || 0) > 0 || (x.perdas || 0) > 0)) return "Informe a produção de pelo menos uma peça.";
     }
     if (forma === "expedicao") {
@@ -325,11 +333,11 @@
       if (!t) return "Escolha para onde vai a carga: obra do grupo ou venda a terceiros.";
       if (t.value === "Obra do grupo" && !$("destino").value) return "Escolha o local de aplicação (empreendimento).";
       if (t.value === "Venda a terceiros" && !$("cliente").value.trim()) return "Escreva o nome do cliente.";
-      if (!lista.length) return "Escolha pelo menos uma peça na lista.";
+      if (erroLinhas) return erroLinhas;
       if (!lista.some((x) => (x.quantidade || 0) > 0)) return "Informe a quantidade de pelo menos uma peça.";
     }
     if (forma === "estoque") {
-      if (!lista.length) return "Escolha pelo menos uma peça na lista.";
+      if (erroLinhas) return erroLinhas;
       if (!lista.some((x) => x.quantidade !== null)) return "Informe a contagem de pelo menos uma peça.";
     }
     if (lista.some((x) => (x.quantidade !== null && x.quantidade < 0) || (x.perdas !== null && x.perdas < 0))) return "As quantidades não podem ser negativas.";
@@ -437,6 +445,6 @@
   $("rodape").classList.remove("oculto");
   carregarCatalogo();
   window.addEventListener("online", carregarCatalogo);
-  if (forma === "expedicao") { mostrarLocal(); carregarLocais(); window.addEventListener("online", carregarLocais); }
+  if (forma === "expedicao") { carregarLocais(); window.addEventListener("online", carregarLocais); }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
