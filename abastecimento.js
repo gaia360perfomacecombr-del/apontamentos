@@ -104,7 +104,7 @@
     vazio: "Escolha na lista",
     opcoes: () => {
       const v = tipo() === "Veículo";
-      const ops = frota.filter((f) => (v ? ehVeiculo(f) : ehMaquina(f))).map((f) => ({ valor: f, rotulo: f.nome }));
+      const ops = frota.filter((f) => (v ? ehVeiculo(f) : ehMaquina(f))).map((f) => ({ valor: f, rotulo: f.nome + (v && f.placa ? " – " + String(f.placa).toUpperCase() : "") }));
       ops.push({ valor: OUTRO, rotulo: "Outro (não cadastrado / terceiros)", fixo: true });
       return ops;
     },
@@ -146,10 +146,14 @@
     } catch (e) { /* fica com a lista guardada */ }
   }
 
+  const normPlaca = (t) => String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+  const placaOk = (p) => /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(p);
+  $("placa").addEventListener("input", () => { const p = normPlaca($("placa").value); if ($("placa").value !== p) $("placa").value = p; });
   function escolherItem(f, sugerir) {
     $("itemId").value = f.outro ? "" : (f.id || "");
     $("itemNome").value = f.outro ? "" : f.nome;
     $("campoOutro").classList.toggle("oculto", !f.outro);
+    if (sugerir) $("placa").value = f.outro ? "" : normPlaca(f.placa);
     if (sugerir && !f.outro) {
       // sugere a frota e a medição inicial a partir do cadastro
       const fr = f.prop === "Própria" ? "Própria" : f.prop === "Alugada" ? "Terceiros" : "";
@@ -168,9 +172,10 @@
     const v = t === "Veículo";
     $("itemTitulo").textContent = v ? "Veículo" : "Máquina";
     $("itemRotulo").textContent = v ? "Qual veículo" : "Qual máquina";
+    $("campoPlaca").classList.toggle("oculto", !v);
     $("iniRotulo").textContent = v ? "KM inicial" : "Horímetro inicial";
     $("fimRotulo").textContent = v ? "KM final" : "Horímetro final";
-    if (limpar) { $("itemId").value = ""; $("itemNome").value = ""; $("outroNome").value = ""; $("ini").value = ""; $("fim").value = ""; $("dicaMedida").textContent = ""; $("campoOutro").classList.add("oculto"); susItem.definir(null); }
+    if (limpar) { $("itemId").value = ""; $("itemNome").value = ""; $("outroNome").value = ""; $("ini").value = ""; $("fim").value = ""; $("placa").value = ""; $("dicaMedida").textContent = ""; $("campoOutro").classList.add("oculto"); susItem.definir(null); }
   }
   ["tipoVeiculo", "tipoMaquina"].forEach((id) => $(id).addEventListener("change", () => { aplicarTipo(true); salvarRascunho(); }));
 
@@ -248,6 +253,11 @@
     const outro = !$("campoOutro").classList.contains("oculto");
     if (!$("itemId").value && !outro) return t === "Veículo" ? "Escolha o veículo na lista." : "Escolha a máquina na lista.";
     if (outro && !$("outroNome").value.trim()) return "Escreva a identificação (placa, modelo ou dono).";
+    if (t === "Veículo") {
+      const p = normPlaca($("placa").value);
+      if (!p) return "Informe a placa do veículo.";
+      if (!placaOk(p)) return "Confira a placa: use o formato ABC1D23 ou ABC1234.";
+    }
     if (!$("frota").value) return "Escolha se a frota é própria ou de terceiros.";
     if (!areasSel().length) return "Marque em qual(is) área(s) vai trabalhar.";
     const ini = num($("ini")), fim = num($("fim"));
@@ -286,7 +296,7 @@
       criado_em: agora.toISOString(), dia: $("data").value || hojeISO(),
       tipo: t, item_id: ent || outro ? "" : $("itemId").value,
       item_nome: ent ? limpo($("fornecedor").value) : outro ? $("outroNome").value.trim() : $("itemNome").value,
-      frota: ent ? "" : $("frota").value, areas: ent ? "" : areasSel().join("|"),
+      frota: ent ? "" : $("frota").value, placa: v ? normPlaca($("placa").value) : "", areas: ent ? "" : areasSel().join("|"),
       km_ini: v ? num($("ini")) : null, km_fim: v ? num($("fim")) : null,
       hor_ini: !ent && !v ? num($("ini")) : null, hor_fim: !ent && !v ? num($("fim")) : null,
       litros: num($("litros")), responsavel: $("responsavel").value.trim(),

@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=22">
+<link rel="stylesheet" href="estilo.css?v=23">
 <style>
   .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
   .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
@@ -64,7 +64,7 @@
       <ol>
         <li>Escolha <b>Saída</b> (abastecer veículo ou máquina) ou <b>Entrada</b> (diesel recebido no tanque).</li>
         <li>Confira a <b>data</b>.</li>
-        <li><b>Saída:</b> escolha o veículo ou a máquina, a frota, a(s) área(s) e o KM ou horímetro.</li>
+        <li><b>Saída:</b> escolha o veículo (confira a <b>placa</b>) ou a máquina, a frota, a(s) área(s) e o KM ou horímetro.</li>
         <li><b>Entrada:</b> informe o fornecedor e o número da nota.</li>
         <li>Informe os <b>litros</b> e quem é o responsável.</li>
         <li>📷 Tire a foto: <b>da bomba</b> na saída, <b>da nota ou do ticket</b> na entrada.</li>
@@ -107,8 +107,12 @@
           <div id="suspensoItem"></div>
         </div>
         <div class="campo oculto" id="campoOutro">
-          <label for="outroNome">Identificação <span class="dica">(placa, modelo ou dono)</span></label>
+          <label for="outroNome">Identificação <span class="dica">(modelo ou dono)</span></label>
           <input type="text" id="outroNome" autocomplete="off">
+        </div>
+        <div class="campo oculto" id="campoPlaca">
+          <label for="placa">Placa <span class="dica">(ex.: ABC1D23)</span></label>
+          <input type="text" id="placa" maxlength="8" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.08em">
         </div>
         <div class="campo">
           <label>Frota</label>
@@ -167,8 +171,8 @@
   <button class="botao" id="principal" type="button">Enviar</button>
 </div>
 
-<script src="config.js?v=22"></script>
-<script src="fila.js?v=22"></script>
-<script src="abastecimento.js?v=22"></script>
+<script src="config.js?v=23"></script>
+<script src="fila.js?v=23"></script>
+<script src="abastecimento.js?v=23"></script>
 </body>
 </html>
