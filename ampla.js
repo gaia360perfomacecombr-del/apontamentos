@@ -33,7 +33,8 @@
       fotoDica: "Tire a foto da carga já arrumada, antes de sair.",
       passos: ["<b>Para onde vai:</b> obra do grupo ou venda a terceiros.",
         "<b>Peças:</b> quantas de cada tipo estão nesta carga.",
-        "<b>Nota fiscal, veículo e motorista:</b> preencha o que tiver.",
+        "<b>Local de aplicação:</b> o empreendimento onde as peças vão ser usadas.",
+        "<b>Veículo e motorista:</b> preencha o que tiver.",
         "📷 <b>Foto:</b> da carga no caminhão.",
         "Toque em <b>Enviar</b>. Para outra carga, use o <b>mesmo link</b> de novo."] },
     estoque: { titulo: "Contagem de estoque", formulario: "Estoque (Ampla)", foto: "Foto do pátio",
@@ -194,9 +195,48 @@
   }
   $("buscaPeca").addEventListener("input", filtrarCatalogo);
 
+  // local de aplicação (empreendimentos do grupo), em forma de busca. Também guarda no celular.
+  const CHAVE_LOC = "ampla:locais";
+  const LOCAIS_PADRAO = ["Bosque dos Ipês I", "Bosque dos Ipês 2", "Bosque dos Ipês 3", "Corporativo", "Novo Horizonte 6", "Novo Horizonte 7", "Vitória"];
+  let locais = (lerLocal(CHAVE_LOC) || {}).lista || LOCAIS_PADRAO;
+  function mostrarLocal() {
+    const v = $("destino").value;
+    $("localNome").textContent = v ? "📍 " + v : "";
+    $("localEscolhido").classList.toggle("oculto", !v);
+    $("caixaLocal").classList.toggle("oculto", !!v);
+    if (!v) filtrarLocais();
+  }
+  function filtrarLocais() {
+    const q = semAcento($("buscaLocal").value).trim();
+    const lista = locais.filter((n) => !q || semAcento(n).includes(q));
+    const box = $("resultadosLocal");
+    box.innerHTML = "";
+    if (!lista.length) { box.innerHTML = '<p class="dica">Nenhum empreendimento com esse nome.</p>'; return; }
+    lista.forEach((n) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "itemPeca"; b.textContent = n;
+      b.addEventListener("click", () => { $("destino").value = n; $("buscaLocal").value = ""; mostrarLocal(); salvarRascunho(); mostrarErro(""); });
+      box.appendChild(b);
+    });
+  }
+  async function carregarLocais() {
+    if (!C.PECAS_URL || !navigator.onLine) return;
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(C.PECAS_URL + (C.PECAS_URL.includes("?") ? "&" : "?") + "tipo=locais", { signal: ctl.signal, cache: "no-store" });
+      clearTimeout(t);
+      const lista = (await r.json()).map((x) => x && x.nome).filter(Boolean);
+      if (lista.length) { locais = lista; guardarLocal(CHAVE_LOC, { quando: new Date().toISOString(), lista }); }
+    } catch (e) { /* fica com a lista guardada */ }
+    if (!$("destino").value) filtrarLocais();
+  }
+  $("buscaLocal").addEventListener("input", filtrarLocais);
+  $("trocarLocal").addEventListener("click", () => { $("destino").value = ""; mostrarLocal(); salvarRascunho(); $("buscaLocal").focus(); });
+
   // rascunho no celular (não perde o que digitou se fechar)
   const chaveRascunho = "ampla:" + forma + ":" + tarefa;
-  const campos = () => Array.from(document.querySelectorAll("#form input:not([type=file]):not([type=radio]):not(#buscaPeca), #form textarea, #form select"));
+  const campos = () => Array.from(document.querySelectorAll("#form input:not([type=file]):not([type=radio]):not(#buscaPeca):not(#buscaLocal), #form textarea, #form select"));
   (function restaurar() {
     const r = lerLocal(chaveRascunho) || {};
     (r.__extras || []).forEach((x) => adicionarDoCatalogo(x, false));
@@ -283,7 +323,7 @@
     if (forma === "expedicao") {
       const t = document.querySelector("input[name=tipoSaida]:checked");
       if (!t) return "Escolha para onde vai a carga: obra do grupo ou venda a terceiros.";
-      if (t.value === "Obra do grupo" && !$("destino").value) return "Escolha o empreendimento de destino.";
+      if (t.value === "Obra do grupo" && !$("destino").value) return "Escolha o local de aplicação (empreendimento).";
       if (t.value === "Venda a terceiros" && !$("cliente").value.trim()) return "Escreva o nome do cliente.";
       if (!lista.length) return "Escolha pelo menos uma peça na lista.";
       if (!lista.some((x) => (x.quantidade || 0) > 0)) return "Informe a quantidade de pelo menos uma peça.";
@@ -343,7 +383,7 @@
       tipo_saida: t ? t.value : "",
       destino: forma === "expedicao" && t && t.value === "Obra do grupo" ? $("destino").value : "",
       cliente: forma === "expedicao" && t && t.value === "Venda a terceiros" ? $("cliente").value.trim() : "",
-      nota_fiscal: forma === "expedicao" ? $("nf").value.trim() : "",
+      nota_fiscal: "",
       veiculo_txt: forma === "expedicao" ? $("veiculo").value.trim() : "",
       motorista_txt: forma === "expedicao" ? $("motorista").value.trim() : "",
       observacoes: $("obs").value.trim(),
@@ -397,5 +437,6 @@
   $("rodape").classList.remove("oculto");
   carregarCatalogo();
   window.addEventListener("online", carregarCatalogo);
+  if (forma === "expedicao") { mostrarLocal(); carregarLocais(); window.addEventListener("online", carregarLocais); }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

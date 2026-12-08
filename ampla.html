@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=19">
+<link rel="stylesheet" href="estilo.css?v=20">
 <style>
   .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
   .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
@@ -17,6 +17,8 @@
   .duas .campo { margin: 0; }
   select { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }
   .buscaPecas { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(0,0,0,.15); }
+  #buscaLocal { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; box-sizing: border-box; }
+  .escolhido { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; border: 1px solid #9cc2a8; border-radius: 10px; background: #eef6f0; font-weight: bold; }
   .buscaPecas input { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; box-sizing: border-box; }
   .resultadosPeca { margin-top: 8px; max-height: 260px; overflow-y: auto; }
   .itemPeca { display: block; width: 100%; text-align: left; font: inherit; padding: 11px 12px; margin: 0 0 6px; border: 1px solid #d6ddd8; border-radius: 10px; background: #f6f8f6; cursor: pointer; }
@@ -66,21 +68,17 @@
         <label class="opcao"><input type="radio" name="tipoSaida" value="Obra do grupo" id="saidaGrupo"><span><b>Obra do grupo</b><span class="dica">Entrega para um empreendimento nosso.</span></span></label>
         <label class="opcao"><input type="radio" name="tipoSaida" value="Venda a terceiros" id="saidaVenda"><span><b>Venda a terceiros</b><span class="dica">Cliente de fora do grupo.</span></span></label>
         <div class="campo oculto" id="campoDestino">
-          <label for="destino">Empreendimento</label>
-          <select id="destino">
-            <option value="">Escolha…</option>
-            <option>Novo Horizonte 6</option><option>Novo Horizonte 7</option>
-            <option>Bosque dos Ipês I</option><option>Bosque dos Ipês 2</option><option>Bosque dos Ipês 3</option>
-            <option>Vitória</option><option>Corporativo</option>
-          </select>
+          <label for="buscaLocal">Local de aplicação <span class="dica">(empreendimento)</span></label>
+          <input type="hidden" id="destino">
+          <div id="localEscolhido" class="escolhido oculto"><span id="localNome"></span><button type="button" class="tirar" id="trocarLocal">trocar</button></div>
+          <div id="caixaLocal">
+            <input id="buscaLocal" type="search" placeholder="Digite parte do nome (ex.: horizonte)" autocomplete="off">
+            <div id="resultadosLocal" class="resultadosPeca"></div>
+          </div>
         </div>
         <div class="campo oculto" id="campoCliente">
           <label for="cliente">Cliente <span class="dica">(nome e CPF/CNPJ)</span></label>
           <input type="text" id="cliente" autocomplete="off">
-        </div>
-        <div class="campo">
-          <label for="nf">Nota fiscal <span class="dica">(se tiver)</span></label>
-          <input type="text" id="nf" inputmode="numeric" autocomplete="off">
         </div>
         <div class="duas">
           <div class="campo"><label for="veiculo">Veículo / placa</label><input type="text" id="veiculo" autocomplete="off"></div>
@@ -135,8 +133,8 @@
   <button class="botao" id="principal" type="button">Enviar</button>
 </div>
 
-<script src="config.js?v=19"></script>
-<script src="fila.js?v=19"></script>
-<script src="ampla.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="fila.js?v=20"></script>
+<script src="ampla.js?v=20"></script>
 </body>
 </html>
