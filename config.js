@@ -13,7 +13,10 @@
     FOTO_IDADE_MAX_MIN: 30,  // foto tirada há mais tempo que isso é sinalizada
     VIDEO_MAX_SEG: 20,       // duração máxima do vídeo gravado no formulário
     VIDEO_MAX_MB: 4,         // tamanho máximo do vídeo (o Make recebe até ~5 MB por envio)
-    VIDEO_BITS: 700000       // qualidade do vídeo gravado (bits por segundo)
+    VIDEO_BITS: 700000,      // qualidade do vídeo gravado (bits por segundo)
+    HORARIO_INICIO: 7,       // horário de trabalho (Cuiabá): fora dele o formulário avisa que não é preciso preencher
+    HORARIO_FIM: 17,
+    DIAS_TRABALHO: [1, 2, 3, 4, 5, 6]   // 0 = domingo
   };
 
   // ---- Cadastro de empresas: para um cliente novo, copie um bloco e troque os dados ----
@@ -66,6 +69,30 @@
           "<br><small>" + esc(C.ASSISTENTE) + " · operada por " + esc(C.OPERADORA) + "</small>";
     }
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", preencher);
-  else preencher();
+  // Aviso de fora do horário: o funcionário não deve trabalhar nem preencher formulário no descanso.
+  // Não bloqueia: envios guardados por falta de sinal continuam subindo sozinhos.
+  function foraDoHorario() {
+    const C = window.CONFIG;
+    try {
+      const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Cuiaba", hour: "numeric", hour12: false, weekday: "short" }).formatToParts(new Date());
+      const h = Number((p.find((x) => x.type === "hour") || {}).value) % 24;
+      const dia = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf((p.find((x) => x.type === "weekday") || {}).value);
+      return C.DIAS_TRABALHO.indexOf(dia) < 0 || h < C.HORARIO_INICIO || h >= C.HORARIO_FIM;
+    } catch (e) { return false; }
+  }
+  window.foraDoHorario = foraDoHorario;
+  function avisoHorario() {
+    if (document.body && document.body.dataset.semAvisoHorario !== undefined) return;
+    if (!foraDoHorario() || document.getElementById("avisoHorario")) return;
+    const C = window.CONFIG;
+    const main = document.querySelector("main"); if (!main) return;
+    const d = document.createElement("div");
+    d.id = "avisoHorario"; d.className = "aviso atencao";
+    d.innerHTML = "<b>⏰ Agora é fora do horário de trabalho</b> (segunda a sábado, das " + C.HORARIO_INICIO + "h às " + C.HORARIO_FIM + "h).<br>Não é preciso preencher nada agora: descanse e registre no próximo expediente. O que já ficou guardado no celular sobe sozinho.";
+    const topo = main.querySelector("header");
+    topo && topo.nextSibling ? main.insertBefore(d, topo.nextSibling) : main.insertBefore(d, main.firstChild);
+  }
+  function iniciar() { preencher(); avisoHorario(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
+  else iniciar();
 })();

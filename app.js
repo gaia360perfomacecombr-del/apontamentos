@@ -174,10 +174,10 @@
 
   function validarInicio() {
     const e = $("entrada").value;
-    if (!e) return "Preencha a hora de entrada.";
+    if (!e) return "Preencha o início do serviço.";
     const hoje = hojeISO();
     if (dataTarefa && dataTarefa > hoje) return "Esta tarefa é para o dia " + dataTarefa.split("-").reverse().join("/") + ". Só dá para começar no dia.";
-    if ((!dataTarefa || dataTarefa === hoje) && minutos(e) > minutos(agoraHHMM()) + 2) return "A entrada não pode ser depois de agora (" + agoraHHMM() + ").";
+    if ((!dataTarefa || dataTarefa === hoje) && minutos(e) > minutos(agoraHHMM()) + 2) return "O início do serviço não pode ser depois de agora (" + agoraHHMM() + ").";
     if (tipo === "maquina" && num("horIni") === null) return "Preencha o horímetro inicial.";
     if (tipo === "veiculo" && num("kmIni") === null) return "Preencha o KM inicial.";
     return "";
@@ -222,7 +222,7 @@
   }
 
   function preencherResumo() {
-    const linhas = [["Dia", (inicio.dia_numero || 1) + "º dia · " + dataBR(inicio.dia || hojeISO())], ["Entrada", inicio.entrada]];
+    const linhas = [["Dia", (inicio.dia_numero || 1) + "º dia · " + dataBR(inicio.dia || hojeISO())], ["Início do serviço", inicio.entrada]];
     if (inicio.horimetro_inicial != null) linhas.push(["Horímetro inicial", fmt(inicio.horimetro_inicial)]);
     if (inicio.km_inicial != null) linhas.push(["KM inicial", fmt(inicio.km_inicial)]);
     linhas.push(["Salvo em", new Date(inicio.registrado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })]);
@@ -433,10 +433,10 @@
   function validarFim() {
     if (!$("comoDia").checked && !$("comoFinal").checked) return "Escolha: encerrar o dia ou tarefa concluída.";
     const s = $("saida").value;
-    if (!s) return "Preencha a hora de saída.";
-    if (minutos(s) <= minutos(inicio.entrada)) return "A saída precisa ser depois da entrada (" + inicio.entrada + ").";
+    if (!s) return "Preencha o fim do serviço.";
+    if (minutos(s) <= minutos(inicio.entrada)) return "O fim do serviço precisa ser depois do início (" + inicio.entrada + ").";
     const hoje = hojeISO();
-    if ((inicio.dia || hoje) === hoje && minutos(s) > minutos(agoraHHMM()) + 2) return "A saída não pode ser depois de agora (" + agoraHHMM() + ").";
+    if ((inicio.dia || hoje) === hoje && minutos(s) > minutos(agoraHHMM()) + 2) return "O fim do serviço não pode ser depois de agora (" + agoraHHMM() + ").";
     if (tipo === "maquina") {
       if (num("horFim") === null) return "Preencha o horímetro final.";
       if (num("horFim") <= inicio.horimetro_inicial) return "O horímetro final precisa ser maior que o inicial (" + fmt(inicio.horimetro_inicial) + ").";
@@ -569,13 +569,13 @@
     const esqueceu = temInicio && inicio.dia && inicio.dia < hojeISO();
     const variosDias = !!(dataFim && dataTarefa && dataFim !== dataTarefa);
     $("ninaFala").textContent = esqueceu
-      ? ola + " O dia " + dataBR(inicio.dia) + " ficou aberto. Preencha a hora de saída daquele dia e envie. Depois, salve o início de hoje. Estou aqui para ajudar."
+      ? ola + " O dia " + dataBR(inicio.dia) + " ficou aberto. Preencha o fim do serviço daquele dia e envie. Depois, salve o início de hoje. Estou aqui para ajudar."
       : temInicio
-      ? "Início salvo" + (nomeFunc ? ", " + nomeFunc : "") + "! Trabalhe com segurança. No fim do expediente, preencha a saída, " + (evid === "video" ? "grave o vídeo" : "tire a foto") + " e " +
+      ? "Início salvo" + (nomeFunc ? ", " + nomeFunc : "") + "! Trabalhe com segurança. Ao terminar o serviço do dia, preencha o fim do serviço, " + (evid === "video" ? "grave o vídeo" : "tire a foto") + " e " +
         (variosDias ? "escolha: encerrar o dia ou tarefa concluída." : "toque em Concluir tarefa e enviar.")
       : n > 1
-      ? ola + " Hoje é o dia " + n + " desta tarefa. 🦺 Não esqueça dos EPIs: sua vida em primeiro lugar! Depois, verifique a hora de entrada e toque em Salvar início. Conte comigo!"
-      : ola + " Aqui é a " + C.ASSISTENTE + ", sua parceira nesta tarefa. 🦺 Não esqueça dos EPIs: " + epis + ". Sua vida em primeiro lugar! Em seguida, verifique a hora de entrada e toque em Salvar início. Mesmo sem sinal, eu guardo tudo para você. Bom trabalho!";
+      ? ola + " Hoje é o dia " + n + " desta tarefa. 🦺 Não esqueça dos EPIs: sua vida em primeiro lugar! Depois, verifique o início do serviço e toque em Salvar início. Conte comigo!"
+      : ola + " Aqui é a " + C.ASSISTENTE + ", sua parceira nesta tarefa. 🦺 Não esqueça dos EPIs: " + epis + ". Sua vida em primeiro lugar! Em seguida, verifique o início do serviço e toque em Salvar início. Mesmo sem sinal, eu guardo tudo para você. Bom trabalho!";
     mostrarProgresso();
     mostrarErro("");
     if (temInicio) {

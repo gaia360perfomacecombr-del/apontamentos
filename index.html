@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=24">
+<link rel="stylesheet" href="estilo.css?v=25">
 </head>
 <body>
 <main>
@@ -46,7 +46,7 @@
       <details class="instrucoes" open>
         <summary>📋 Como preencher o início</summary>
         <ol>
-          <li><b>Hora de entrada:</b> já vem com a hora de agora. Só mude se você começou antes de abrir o link.</li>
+          <li><b>Início do serviço:</b> já vem com a hora de agora. Só mude se você começou este serviço antes de abrir o link.</li>
           <li data-tipo="maquina"><b>Horímetro inicial:</b> anote o número que aparece no painel da máquina, antes de começar o serviço.</li>
           <li data-tipo="veiculo"><b>KM inicial:</b> anote a quilometragem do painel do veículo, antes de sair.</li>
           <li>Toque no botão verde <b>Salvar início</b>. Depois pode fechar: funciona mesmo sem sinal.</li>
@@ -55,7 +55,7 @@
       <section class="cartao">
         <h2>Começando o serviço</h2>
         <div class="campo">
-          <label for="entrada">Hora de entrada <span class="dica">(já vem com a hora de agora)</span></label>
+          <label for="entrada">Início do serviço <span class="dica">(já vem com a hora de agora)</span></label>
           <input type="time" id="entrada" required>
         </div>
         <div class="campo oculto" id="campoHorIni">
@@ -67,8 +67,8 @@
           <input type="number" inputmode="decimal" step="0.1" id="kmIni">
         </div>
       </section>
-      <p class="dica" style="text-align:center">Depois de salvar, pode fechar. No fim do expediente, abra este mesmo link. Se o serviço durar mais de um dia, use o mesmo link todos os dias.</p>
-      <div class="aviso atencao" style="text-align:center"><b>⚠️ Importante — marcação de ponto:</b><br>este formulário <b>não substitui a sua batida de ponto</b> e <b>não tem validade jurídica</b> como registro de jornada. Continue marcando o ponto normalmente.</div>
+      <p class="dica" style="text-align:center">Depois de salvar, pode fechar. Ao terminar o serviço do dia, abra este mesmo link. Se o serviço durar mais de um dia, use o mesmo link todos os dias.</p>
+      <div class="aviso atencao" style="text-align:center"><b>⚠️ Importante — marcação de ponto:</b><br>este formulário registra o <b>serviço feito</b>. Ele <b>não substitui a sua batida de ponto</b> e <b>não é registro de jornada</b>. Continue marcando o ponto normalmente.</div>
     </form>
 
     <!-- resumo do início já salvo -->
@@ -84,7 +84,7 @@
         <summary>📋 Como preencher o fim do dia</summary>
         <ol>
           <li><b>Como terminou hoje?</b> Escolha <b>Encerrar o dia</b> se o serviço continua amanhã, ou <b>Tarefa concluída</b> se terminou.</li>
-          <li><b>Hora de saída:</b> já vem com a hora de agora. Só mude se você parou antes.</li>
+          <li><b>Fim do serviço:</b> já vem com a hora de agora. Só mude se você terminou este serviço antes.</li>
           <li data-tipo="maquina"><b>Horímetro final:</b> anote o número do painel ao desligar a máquina. Precisa ser maior que o inicial.</li>
           <li data-tipo="veiculo"><b>KM final:</b> anote a quilometragem do painel ao chegar. Precisa ser maior que a inicial.</li>
           <li data-tipo="servico"><b>Quantidade feita hoje:</b> só o que foi feito hoje, não o total da tarefa.</li>
@@ -105,7 +105,7 @@
       <section class="cartao">
         <h2>Terminando o dia</h2>
         <div class="campo">
-          <label for="saida">Hora de saída <span class="dica">(já vem com a hora de agora)</span></label>
+          <label for="saida">Fim do serviço <span class="dica">(já vem com a hora de agora)</span></label>
           <input type="time" id="saida" required>
         </div>
         <div class="campo oculto" id="campoHorFim">
@@ -155,7 +155,7 @@
         <h2>Observações <span class="dica">(opcional)</span></h2>
         <textarea id="obs" placeholder="Algum problema, falta de material, chuva…"></textarea>
       </section>
-      <div class="aviso atencao" style="text-align:center"><b>⚠️ Importante — marcação de ponto:</b><br>este formulário <b>não substitui a sua batida de ponto</b> e <b>não tem validade jurídica</b> como registro de jornada. Continue marcando o ponto normalmente.</div>
+      <div class="aviso atencao" style="text-align:center"><b>⚠️ Importante — marcação de ponto:</b><br>este formulário registra o <b>serviço feito</b>. Ele <b>não substitui a sua batida de ponto</b> e <b>não é registro de jornada</b>. Continue marcando o ponto normalmente.</div>
     </form>
 
     <div id="erro" class="aviso erro oculto"></div>
@@ -178,8 +178,8 @@
   <button class="botao" id="principal" type="button">Salvar início</button>
 </div>
 
-<script src="config.js?v=24"></script>
-<script src="fila.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="config.js?v=25"></script>
+<script src="fila.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
