@@ -228,6 +228,44 @@
     } catch (e) { /* fica com a lista guardada */ }
   }
 
+  // ---------- responsável pela expedição (equipe ativa da Ampla), em suspenso com filtro ----------
+  const CHAVE_EQ = "ampla:equipe";
+  const OUTRO = "__outro__";
+  let equipe = (lerLocal(CHAVE_EQ) || {}).lista || [];
+  const susResp = criarSuspenso({
+    vazio: "Escolha quem liberou a carga",
+    opcoes: () => equipe.map((p) => ({ valor: p.id, rotulo: p.nome })).concat([{ valor: OUTRO, rotulo: "Não está na lista (escrever o nome)" }]),
+    vazioLista: () => "Lista ainda não carregada.",
+    aoEscolher: (o) => {
+      const outro = o.valor === OUTRO;
+      $("respId").value = outro ? "" : o.valor;
+      $("respNome").value = outro ? OUTRO : o.rotulo;
+      $("respOutro").classList.toggle("oculto", !outro);
+      if (outro) setTimeout(() => $("respOutro").focus(), 30);
+      salvarRascunho(); mostrarErro("");
+    }
+  });
+  $("suspensoResp").appendChild(susResp.el);
+  async function carregarEquipe() {
+    if (!C.PECAS_URL || !navigator.onLine || !tarefa || demo) return;
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 10000);
+      const r = await fetch(C.PECAS_URL + (C.PECAS_URL.includes("?") ? "&" : "?") + "tipo=equipe&tarefa=" + encodeURIComponent(tarefa), { signal: ctl.signal, cache: "no-store" });
+      clearTimeout(t);
+      const lista = JSON.parse(await r.text());
+      if (Array.isArray(lista)) {
+        equipe = lista.filter((p) => p && p.id && p.nome && /^[0-9a-f]{32}$/i.test(p.id));
+        guardarLocal(CHAVE_EQ, { quando: new Date().toISOString(), lista: equipe });
+      }
+    } catch (e) { /* sem resposta: fica com a lista guardada */ }
+  }
+  function responsavel() {
+    const nome = $("respNome").value;
+    if (nome === OUTRO) return { id: "", nome: $("respOutro").value.replace(/["\\]/g, "").trim() };
+    return { id: $("respId").value, nome };
+  }
+
   // ---------- rascunho no celular (não perde o que digitou se fechar) ----------
   const chaveRascunho = "ampla:" + forma + ":" + tarefa;
   const campos = () => Array.from(document.querySelectorAll("#form input:not([type=file]):not([type=radio]):not(.qtd):not(.suspensoBusca), #form textarea, #form select"));
@@ -238,6 +276,8 @@
     else novaLinha(null);
     campos().forEach((el) => { if (r[el.id] != null && r[el.id] !== "") el.value = r[el.id]; });
     if ($("destino").value) susLocal.definir({ valor: $("destino").value, rotulo: $("destino").value });
+    if ($("respNome").value === OUTRO) { susResp.definir({ valor: OUTRO, rotulo: "Não está na lista (escrever o nome)" }); $("respOutro").classList.remove("oculto"); }
+    else if ($("respNome").value) susResp.definir({ valor: $("respId").value, rotulo: $("respNome").value });
     if (r.tipoSaida) { const el = document.querySelector('input[name=tipoSaida][value="' + r.tipoSaida + '"]'); if (el) { el.checked = true; el.dispatchEvent(new Event("change")); } }
   })();
   $("form").addEventListener("input", salvarRascunho);
@@ -333,6 +373,7 @@
       if (!t) return "Escolha para onde vai a carga: obra do grupo ou venda a terceiros.";
       if (t.value === "Obra do grupo" && !$("destino").value) return "Escolha o local de aplicação (empreendimento).";
       if (t.value === "Venda a terceiros" && !$("cliente").value.trim()) return "Escreva o nome do cliente.";
+      if (!responsavel().nome) return "Escolha o responsável pela expedição.";
       if (erroLinhas) return erroLinhas;
       if (!lista.some((x) => (x.quantidade || 0) > 0)) return "Informe a quantidade de pelo menos uma peça.";
     }
@@ -394,6 +435,8 @@
       nota_fiscal: "",
       veiculo_txt: forma === "expedicao" ? $("veiculo").value.trim() : "",
       motorista_txt: forma === "expedicao" ? $("motorista").value.trim() : "",
+      responsavel_id: forma === "expedicao" ? responsavel().id : "",
+      responsavel_nome: forma === "expedicao" ? responsavel().nome : "",
       observacoes: $("obs").value.trim(),
       hora_celular: agora.toISOString(),
       foto_base64: foto.base64,
@@ -445,6 +488,6 @@
   $("rodape").classList.remove("oculto");
   carregarCatalogo();
   window.addEventListener("online", carregarCatalogo);
-  if (forma === "expedicao") { carregarLocais(); window.addEventListener("online", carregarLocais); }
+  if (forma === "expedicao") { carregarLocais(); carregarEquipe(); window.addEventListener("online", () => { carregarLocais(); carregarEquipe(); }); }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

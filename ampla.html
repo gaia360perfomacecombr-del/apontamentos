@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=25">
+<link rel="stylesheet" href="estilo.css?v=26">
 <style>
   .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
   .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
@@ -85,6 +85,12 @@
           <label for="cliente">Cliente <span class="dica">(nome e CPF/CNPJ)</span></label>
           <input type="text" id="cliente" autocomplete="off">
         </div>
+        <div class="campo">
+          <label>Responsável pela expedição <span class="dica">(quem liberou a carga)</span></label>
+          <input type="hidden" id="respId"><input type="hidden" id="respNome">
+          <div id="suspensoResp"></div>
+          <input type="text" id="respOutro" class="oculto" placeholder="Escreva o nome" autocomplete="off" style="margin-top:8px">
+        </div>
         <div class="duas">
           <div class="campo"><label for="veiculo">Veículo / placa</label><input type="text" id="veiculo" autocomplete="off"></div>
           <div class="campo"><label for="motorista">Motorista</label><input type="text" id="motorista" autocomplete="off"></div>
@@ -133,8 +139,8 @@
   <button class="botao" id="principal" type="button">Enviar</button>
 </div>
 
-<script src="config.js?v=25"></script>
-<script src="fila.js?v=25"></script>
-<script src="ampla.js?v=25"></script>
+<script src="config.js?v=26"></script>
+<script src="fila.js?v=26"></script>
+<script src="ampla.js?v=26"></script>
 </body>
 </html>
