@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f6b45">
-<title>Nina – Abastecimento</title>
+<title>Nina – Controle de diesel</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
@@ -26,6 +26,9 @@
   .linhaTopo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .linhaTopo label { font-weight: bold; }
   .linhaPeca .campo { margin: 10px 0 0; }
+  .itemPeca.marcado { background: #e2efe6; border-color: #2f7a52; font-weight: 600; }
+  .suspensoPronto { display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 600; padding: 11px; border-radius: 10px; border: 0; background: #2f7a52; color: #fff; cursor: pointer; }
+  #data { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; }
   .suspenso { position: relative; }
   .suspensoBotao { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font: inherit; text-align: left; padding: 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; cursor: pointer; }
   .suspensoBotao .vazio { color: #888; }
@@ -39,7 +42,7 @@
 <body>
 <main>
   <header class="topo">
-    <span class="marca"><span id="marca">Nina</span><span class="empresa" id="empresa">Abastecimento de frota</span></span>
+    <span class="marca"><span id="marca">Nina</span><span class="empresa" id="empresa">Controle de diesel</span></span>
     <span class="sinal" id="sinal">Com sinal</span>
   </header>
 
@@ -48,7 +51,7 @@
   </div>
 
   <div id="tela" class="oculto">
-    <h1>Abastecimento de diesel</h1>
+    <h1>Controle de diesel</h1>
     <p class="sub" id="subtitulo"></p>
     <div class="nina"><img class="nina-avatar" src="nina.webp" alt="Nina" width="56" height="56"><span id="ninaFala">Olá! Aqui é a Nina.</span></div>
 
@@ -59,16 +62,37 @@
     <details class="instrucoes" open>
       <summary>📋 Como preencher</summary>
       <ol>
-        <li>Escolha se é <b>veículo</b> ou <b>máquina</b>.</li>
-        <li>Escolha qual na lista e se a frota é <b>própria</b> ou de <b>terceiros</b>.</li>
-        <li>Veículo: <b>KM inicial e final</b>. Máquina: <b>horímetro inicial e final</b>.</li>
-        <li>Informe os <b>litros</b> abastecidos e quem abasteceu.</li>
-        <li>📷 Tire a <b>foto da bomba</b> mostrando a quantidade.</li>
+        <li>Escolha <b>Saída</b> (abastecer veículo ou máquina) ou <b>Entrada</b> (diesel recebido no tanque).</li>
+        <li>Confira a <b>data</b>.</li>
+        <li><b>Saída:</b> escolha o veículo ou a máquina, a frota, a(s) área(s) e o KM ou horímetro.</li>
+        <li><b>Entrada:</b> informe o fornecedor e o número da nota.</li>
+        <li>Informe os <b>litros</b> e quem é o responsável.</li>
+        <li>📷 Tire a foto: <b>da bomba</b> na saída, <b>da nota ou do ticket</b> na entrada.</li>
         <li>Toque em <b>Enviar</b>. Para o próximo, use o <b>mesmo link</b>.</li>
       </ol>
     </details>
 
     <form id="form" novalidate>
+      <section class="cartao">
+        <h2>O que vai registrar?</h2>
+        <label class="opcao"><input type="radio" name="mov" value="Saída" id="movSaida"><span><b>⛽ Saída – abastecimento</b><span class="dica">Diesel colocado em veículo ou máquina.</span></span></label>
+        <label class="opcao"><input type="radio" name="mov" value="Entrada" id="movEntrada"><span><b>🛢️ Entrada – recebimento</b><span class="dica">Diesel que chegou e foi descarregado no tanque.</span></span></label>
+        <div class="campo oculto" id="campoData" style="margin-top:12px">
+          <label for="data" id="dataRotulo">Data do abastecimento</label>
+          <input type="date" id="data">
+        </div>
+      </section>
+
+      <section class="cartao oculto" id="blocoEntrada">
+        <h2>Recebimento</h2>
+        <div class="campo"><label for="fornecedor">Fornecedor <span class="dica">(posto ou distribuidora)</span></label><input type="text" id="fornecedor" autocomplete="off"></div>
+        <div class="duas">
+          <div class="campo"><label for="nf">Nº da nota fiscal</label><input type="text" id="nf" inputmode="numeric" autocomplete="off"></div>
+          <div class="campo"><label for="valor">Valor total <span class="dica">(R$, opcional)</span></label><input type="number" inputmode="decimal" step="any" min="0" id="valor"></div>
+        </div>
+      </section>
+
+      <div id="blocoSaida" class="oculto">
       <section class="cartao">
         <h2>O que foi abastecido?</h2>
         <label class="opcao"><input type="radio" name="tipo" value="Veículo" id="tipoVeiculo"><span><b>Veículo</b><span class="dica">Caminhão, caçamba, pipa, carro.</span></span></label>
@@ -91,30 +115,36 @@
           <input type="hidden" id="frota">
           <div id="suspensoFrota"></div>
         </div>
+        <div class="campo">
+          <label>Em qual(is) área(s) vai trabalhar? <span class="dica">(pode marcar mais de uma)</span></label>
+          <input type="hidden" id="areas">
+          <div id="suspensoAreas"></div>
+        </div>
         <div class="duas" id="medidas">
           <div class="campo"><label for="ini" id="iniRotulo">KM inicial</label><input type="number" inputmode="decimal" step="any" min="0" id="ini"></div>
           <div class="campo"><label for="fim" id="fimRotulo">KM final</label><input type="number" inputmode="decimal" step="any" min="0" id="fim"></div>
         </div>
         <p class="dica" id="dicaMedida"></p>
       </section>
+      </div>
 
-      <section class="cartao">
-        <h2>Abastecimento</h2>
-        <div class="campo"><label for="litros">Quantidade <span class="dica">(litros de diesel)</span></label><input type="number" inputmode="decimal" step="any" min="0" id="litros"></div>
-        <div class="campo"><label for="responsavel">Responsável pelo abastecimento</label><input type="text" id="responsavel" autocomplete="name"></div>
+      <section class="cartao oculto" id="blocoComum">
+        <h2 id="qtdTitulo">Abastecimento</h2>
+        <div class="campo"><label for="litros" id="litrosRotulo">Quantidade abastecida <span class="dica">(litros de diesel)</span></label><input type="number" inputmode="decimal" step="any" min="0" id="litros"></div>
+        <div class="campo"><label for="responsavel" id="respRotulo">Responsável pelo abastecimento</label><input type="text" id="responsavel" autocomplete="name"></div>
       </section>
 
-      <section class="cartao">
-        <h2>Foto da bomba</h2>
+      <section class="cartao oculto" id="blocoFoto">
+        <h2 id="fotoTitulo">Foto da bomba</h2>
         <div class="foto-area">
           <img id="previa" class="oculto" alt="Prévia da foto">
           <label for="foto" class="botao sec" id="botaoFoto">📷 Tirar foto</label>
           <input type="file" id="foto" accept="image/*" capture="environment">
-          <p class="dica" style="margin:10px 0 0">Tire a foto na hora, mostrando o visor da bomba com os litros.</p>
+          <p class="dica" style="margin:10px 0 0" id="fotoDica">Tire a foto na hora, mostrando o visor da bomba com os litros.</p>
         </div>
       </section>
 
-      <section class="cartao">
+      <section class="cartao oculto" id="blocoObs">
         <h2>Observações <span class="dica">(opcional)</span></h2>
         <textarea id="obs" placeholder="Algum problema na bomba, vazamento, abastecimento parcial…"></textarea>
       </section>
@@ -124,9 +154,9 @@
   </div>
 
   <section id="pronto" class="oculto">
-    <h1>Abastecimento registrado ✅</h1>
+    <h1 id="prontoTitulo">Registrado ✅</h1>
     <div id="msgPronto" class="aviso ok"></div>
-    <button class="botao sec" id="novo" type="button">Registrar outro abastecimento</button>
+    <button class="botao sec" id="novo" type="button">Registrar outro lançamento</button>
   </section>
 
   <p class="fila" id="filaTxt"></p>
