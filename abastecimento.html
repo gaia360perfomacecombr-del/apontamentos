@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6b45">
+<title>Nina – Abastecimento</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="estilo.css?v=22">
+<style>
+  .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
+  .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .peca h3 { margin: 0 0 6px; font-size: 1rem; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .duas .campo { margin: 0; }
+  select { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }
+  .resultadosPeca { margin-top: 8px; max-height: 260px; overflow-y: auto; }
+  .itemPeca { display: block; width: 100%; text-align: left; font: inherit; padding: 11px 12px; margin: 0 0 6px; border: 1px solid #d6ddd8; border-radius: 10px; background: #f6f8f6; cursor: pointer; }
+  .itemPeca:active { background: #e4ebe6; }
+  .peca h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tirar { font: inherit; font-size: .85rem; font-weight: normal; padding: 4px 8px; border: 1px solid #d0b0a8; border-radius: 8px; background: #fff; color: #8a3a2a; cursor: pointer; }
+
+  .linhaPeca { border: 1px solid #e1e6e2; border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
+  .linhaTopo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .linhaTopo label { font-weight: bold; }
+  .linhaPeca .campo { margin: 10px 0 0; }
+  .suspenso { position: relative; }
+  .suspensoBotao { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font: inherit; text-align: left; padding: 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; cursor: pointer; }
+  .suspensoBotao .vazio { color: #888; }
+  .suspensoBotao .seta { color: #4e6e5d; }
+  .suspensoPainel { margin-top: 6px; border: 1px solid #c9d4cc; border-radius: 10px; padding: 8px; background: #fbfcfb; }
+  .suspensoBusca { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; margin-bottom: 8px; }
+  .suspensoLista { max-height: 240px; overflow-y: auto; }
+  #maisPeca { width: 100%; margin-top: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <span class="marca"><span id="marca">Nina</span><span class="empresa" id="empresa">Abastecimento de frota</span></span>
+    <span class="sinal" id="sinal">Com sinal</span>
+  </header>
+
+  <div id="semChave" class="aviso erro oculto">
+    Este link está incompleto. Peça ao escritório o link de abastecimento.
+  </div>
+
+  <div id="tela" class="oculto">
+    <h1>Abastecimento de diesel</h1>
+    <p class="sub" id="subtitulo"></p>
+    <div class="nina"><img class="nina-avatar" src="nina.webp" alt="Nina" width="56" height="56"><span id="ninaFala">Olá! Aqui é a Nina.</span></div>
+
+    <div id="avisoOffline" class="aviso atencao oculto">
+      Sem sinal agora. Pode preencher normalmente: tudo fica guardado no celular e sobe sozinho quando o sinal voltar.
+    </div>
+
+    <details class="instrucoes" open>
+      <summary>📋 Como preencher</summary>
+      <ol>
+        <li>Escolha se é <b>veículo</b> ou <b>máquina</b>.</li>
+        <li>Escolha qual na lista e se a frota é <b>própria</b> ou de <b>terceiros</b>.</li>
+        <li>Veículo: <b>KM inicial e final</b>. Máquina: <b>horímetro inicial e final</b>.</li>
+        <li>Informe os <b>litros</b> abastecidos e quem abasteceu.</li>
+        <li>📷 Tire a <b>foto da bomba</b> mostrando a quantidade.</li>
+        <li>Toque em <b>Enviar</b>. Para o próximo, use o <b>mesmo link</b>.</li>
+      </ol>
+    </details>
+
+    <form id="form" novalidate>
+      <section class="cartao">
+        <h2>O que foi abastecido?</h2>
+        <label class="opcao"><input type="radio" name="tipo" value="Veículo" id="tipoVeiculo"><span><b>Veículo</b><span class="dica">Caminhão, caçamba, pipa, carro.</span></span></label>
+        <label class="opcao"><input type="radio" name="tipo" value="Máquina" id="tipoMaquina"><span><b>Máquina</b><span class="dica">Motoniveladora, trator, pá carregadeira, escavadeira.</span></span></label>
+      </section>
+
+      <section class="cartao oculto" id="blocoItem">
+        <h2 id="itemTitulo">Veículo</h2>
+        <div class="campo">
+          <label id="itemRotulo">Qual veículo</label>
+          <input type="hidden" id="itemId"><input type="hidden" id="itemNome">
+          <div id="suspensoItem"></div>
+        </div>
+        <div class="campo oculto" id="campoOutro">
+          <label for="outroNome">Identificação <span class="dica">(placa, modelo ou dono)</span></label>
+          <input type="text" id="outroNome" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label>Frota</label>
+          <input type="hidden" id="frota">
+          <div id="suspensoFrota"></div>
+        </div>
+        <div class="duas" id="medidas">
+          <div class="campo"><label for="ini" id="iniRotulo">KM inicial</label><input type="number" inputmode="decimal" step="any" min="0" id="ini"></div>
+          <div class="campo"><label for="fim" id="fimRotulo">KM final</label><input type="number" inputmode="decimal" step="any" min="0" id="fim"></div>
+        </div>
+        <p class="dica" id="dicaMedida"></p>
+      </section>
+
+      <section class="cartao">
+        <h2>Abastecimento</h2>
+        <div class="campo"><label for="litros">Quantidade <span class="dica">(litros de diesel)</span></label><input type="number" inputmode="decimal" step="any" min="0" id="litros"></div>
+        <div class="campo"><label for="responsavel">Responsável pelo abastecimento</label><input type="text" id="responsavel" autocomplete="name"></div>
+      </section>
+
+      <section class="cartao">
+        <h2>Foto da bomba</h2>
+        <div class="foto-area">
+          <img id="previa" class="oculto" alt="Prévia da foto">
+          <label for="foto" class="botao sec" id="botaoFoto">📷 Tirar foto</label>
+          <input type="file" id="foto" accept="image/*" capture="environment">
+          <p class="dica" style="margin:10px 0 0">Tire a foto na hora, mostrando o visor da bomba com os litros.</p>
+        </div>
+      </section>
+
+      <section class="cartao">
+        <h2>Observações <span class="dica">(opcional)</span></h2>
+        <textarea id="obs" placeholder="Algum problema na bomba, vazamento, abastecimento parcial…"></textarea>
+      </section>
+    </form>
+
+    <div id="erro" class="aviso erro oculto"></div>
+  </div>
+
+  <section id="pronto" class="oculto">
+    <h1>Abastecimento registrado ✅</h1>
+    <div id="msgPronto" class="aviso ok"></div>
+    <button class="botao sec" id="novo" type="button">Registrar outro abastecimento</button>
+  </section>
+
+  <p class="fila" id="filaTxt"></p>
+  <footer class="empresa-rodape" id="empresaRodape">&nbsp;</footer>
+</main>
+
+<div class="rodape oculto" id="rodape">
+  <button class="botao" id="principal" type="button">Enviar</button>
+</div>
+
+<script src="config.js?v=22"></script>
+<script src="fila.js?v=22"></script>
+<script src="abastecimento.js?v=22"></script>
+</body>
+</html>
