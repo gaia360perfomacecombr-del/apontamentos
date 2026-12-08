@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6b45">
+<title>Nina – Ampla</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="estilo.css?v=18">
+<style>
+  .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
+  .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .peca h3 { margin: 0 0 6px; font-size: 1rem; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .duas .campo { margin: 0; }
+  select { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <span class="marca"><span id="marca">Nina</span><span class="empresa" id="empresa">Ampla – pré-moldados</span></span>
+    <span class="sinal" id="sinal">Com sinal</span>
+  </header>
+
+  <div id="semTarefa" class="aviso erro oculto">
+    Este link está incompleto. Peça ao escritório para reenviar o link.
+  </div>
+
+  <div id="tela" class="oculto">
+    <h1 id="titulo">Ampla</h1>
+    <p class="sub" id="subtitulo"></p>
+    <div class="nina"><img class="nina-avatar" src="nina.webp" alt="Nina" width="56" height="56"><span id="ninaFala">Olá! Aqui é a Nina.</span></div>
+
+    <div id="avisoOffline" class="aviso atencao oculto">
+      Sem sinal agora. Pode preencher normalmente: tudo fica guardado no celular e sobe sozinho quando o sinal voltar.
+    </div>
+
+    <details class="instrucoes" open>
+      <summary>📋 Como preencher</summary>
+      <ol id="passos"></ol>
+    </details>
+
+    <form id="form" novalidate>
+      <!-- PRODUÇÃO: horário do turno -->
+      <section class="cartao oculto" id="blocoTurno">
+        <h2>Turno de hoje</h2>
+        <div class="duas">
+          <div class="campo"><label for="entrada">Início</label><input type="time" id="entrada"></div>
+          <div class="campo"><label for="saida">Fim <span class="dica">(agora)</span></label><input type="time" id="saida"></div>
+        </div>
+      </section>
+
+      <!-- EXPEDIÇÃO: para onde vai a carga -->
+      <section class="cartao oculto" id="blocoCarga">
+        <h2>Para onde vai esta carga?</h2>
+        <label class="opcao"><input type="radio" name="tipoSaida" value="Obra do grupo" id="saidaGrupo"><span><b>Obra do grupo</b><span class="dica">Entrega para um empreendimento nosso.</span></span></label>
+        <label class="opcao"><input type="radio" name="tipoSaida" value="Venda a terceiros" id="saidaVenda"><span><b>Venda a terceiros</b><span class="dica">Cliente de fora do grupo.</span></span></label>
+        <div class="campo oculto" id="campoDestino">
+          <label for="destino">Empreendimento</label>
+          <select id="destino">
+            <option value="">Escolha…</option>
+            <option>Novo Horizonte 6</option><option>Novo Horizonte 7</option>
+            <option>Bosque dos Ipês I</option><option>Bosque dos Ipês 2</option><option>Bosque dos Ipês 3</option>
+            <option>Vitória</option><option>Corporativo</option>
+          </select>
+        </div>
+        <div class="campo oculto" id="campoCliente">
+          <label for="cliente">Cliente <span class="dica">(nome e CPF/CNPJ)</span></label>
+          <input type="text" id="cliente" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="nf">Nota fiscal <span class="dica">(se tiver)</span></label>
+          <input type="text" id="nf" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="duas">
+          <div class="campo"><label for="veiculo">Veículo / placa</label><input type="text" id="veiculo" autocomplete="off"></div>
+          <div class="campo"><label for="motorista">Motorista</label><input type="text" id="motorista" autocomplete="off"></div>
+        </div>
+      </section>
+
+      <!-- PEÇAS -->
+      <section class="cartao">
+        <h2 id="pecasTitulo">Peças</h2>
+        <div id="pecas"></div>
+        <p class="dica oculto" id="semPecas">Nenhuma peça veio no link. Escreva nas observações o que foi feito e avise o escritório.</p>
+      </section>
+
+      <section class="cartao">
+        <h2 id="fotoTitulo">Foto</h2>
+        <div class="foto-area">
+          <img id="previa" class="oculto" alt="Prévia da foto">
+          <label for="foto" class="botao sec" id="botaoFoto">📷 Tirar foto</label>
+          <input type="file" id="foto" accept="image/*" capture="environment">
+          <p class="dica" style="margin:10px 0 0" id="fotoDica">Tire a foto na hora. Não use foto da galeria.</p>
+        </div>
+      </section>
+
+      <section class="cartao">
+        <h2>Observações <span class="dica">(opcional)</span></h2>
+        <textarea id="obs" placeholder="Algum problema, falta de material, peça com defeito…"></textarea>
+      </section>
+      <div class="aviso atencao" style="text-align:center"><b>⚠️ Importante — marcação de ponto:</b><br>este formulário <b>não substitui a sua batida de ponto</b> e <b>não tem validade jurídica</b> como registro de jornada. Continue marcando o ponto normalmente.</div>
+    </form>
+
+    <div id="erro" class="aviso erro oculto"></div>
+  </div>
+
+  <section id="pronto" class="oculto">
+    <h1 id="prontoTitulo">Pronto! ✅</h1>
+    <div id="msgPronto" class="aviso ok"></div>
+    <p class="sub" id="prontoSub"></p>
+    <button class="botao sec" id="novo" type="button">Voltar</button>
+  </section>
+
+  <p class="fila" id="filaTxt"></p>
+  <footer class="empresa-rodape" id="empresaRodape">&nbsp;</footer>
+</main>
+
+<div class="rodape oculto" id="rodape">
+  <button class="botao" id="principal" type="button">Enviar</button>
+</div>
+
+<script src="config.js?v=18"></script>
+<script src="fila.js?v=18"></script>
+<script src="ampla.js?v=18"></script>
+</body>
+</html>

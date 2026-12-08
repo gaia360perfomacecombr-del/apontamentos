@@ -7,7 +7,7 @@
   const tarefa = (P.get("tarefa") || "").trim();
   const tipo = (P.get("tipo") || "servico").toLowerCase();       // maquina | veiculo | servico
   const nomeTarefa = P.get("nome") || "";
-  const localTarefa = (P.get("local") || "").trim();             // local / talhão da tarefa (só leitura)
+  const localTarefa = (P.get("local") || "").trim();             // local da tarefa (só leitura)
   const esperados = P.get("esperados") || "1";
   const maquina = P.get("maquina") || "", maquinaId = P.get("maquina_id") || "";
   const veiculo = P.get("veiculo") || "", veiculoId = P.get("veiculo_id") || "";
