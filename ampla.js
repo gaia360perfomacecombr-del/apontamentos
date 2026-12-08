@@ -207,7 +207,7 @@
 
   // ---------- local de aplicação (empreendimentos do grupo), também em suspenso ----------
   const CHAVE_LOC = "ampla:locais";
-  const LOCAIS_PADRAO = ["Bosque dos Ipês I", "Bosque dos Ipês 2", "Bosque dos Ipês 3", "Corporativo", "Novo Horizonte 6", "Novo Horizonte 7", "Vitória"];
+  const LOCAIS_PADRAO = ["Bosque dos Ipês I", "Bosque dos Ipês 2", "Bosque dos Ipês 3", "Novo Horizonte 6", "Novo Horizonte 7", "Vitória"];
   let locais = (lerLocal(CHAVE_LOC) || {}).lista || LOCAIS_PADRAO;
   const susLocal = criarSuspenso({
     vazio: "Escolha o empreendimento",
