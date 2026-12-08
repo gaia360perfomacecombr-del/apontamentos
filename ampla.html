@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=18">
+<link rel="stylesheet" href="estilo.css?v=19">
 <style>
   .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
   .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
@@ -16,6 +16,13 @@
   .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .duas .campo { margin: 0; }
   select { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }
+  .buscaPecas { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(0,0,0,.15); }
+  .buscaPecas input { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; box-sizing: border-box; }
+  .resultadosPeca { margin-top: 8px; max-height: 260px; overflow-y: auto; }
+  .itemPeca { display: block; width: 100%; text-align: left; font: inherit; padding: 11px 12px; margin: 0 0 6px; border: 1px solid #d6ddd8; border-radius: 10px; background: #f6f8f6; cursor: pointer; }
+  .itemPeca:active { background: #e4ebe6; }
+  .peca h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tirar { font: inherit; font-size: .85rem; font-weight: normal; padding: 4px 8px; border: 1px solid #d0b0a8; border-radius: 8px; background: #fff; color: #8a3a2a; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -85,7 +92,12 @@
       <section class="cartao">
         <h2 id="pecasTitulo">Peças</h2>
         <div id="pecas"></div>
-        <p class="dica oculto" id="semPecas">Nenhuma peça veio no link. Escreva nas observações o que foi feito e avise o escritório.</p>
+        <p class="dica oculto" id="semPecas">Nenhuma peça escolhida ainda. Busque abaixo e toque na peça para incluir.</p>
+        <div class="campo buscaPecas">
+          <label for="buscaPeca">Incluir outra peça</label>
+          <input id="buscaPeca" type="search" placeholder="Digite parte do nome (ex.: manilha)" autocomplete="off">
+          <div id="resultadosPeca" class="resultadosPeca"></div>
+        </div>
       </section>
 
       <section class="cartao">
@@ -123,8 +135,8 @@
   <button class="botao" id="principal" type="button">Enviar</button>
 </div>
 
-<script src="config.js?v=18"></script>
-<script src="fila.js?v=18"></script>
-<script src="ampla.js?v=18"></script>
+<script src="config.js?v=19"></script>
+<script src="fila.js?v=19"></script>
+<script src="ampla.js?v=19"></script>
 </body>
 </html>

@@ -27,7 +27,8 @@
       CONTATO_WHATS: "5565999030020",
       ENVIO_URL: "https://hook.us2.make.com/fk53zwgf8dkgxmljc50chkp1w7k386zc",   // cenário C da empresa
       PAINEL_URL: "https://hook.us2.make.com/sxzzgfk1tepi45bc5s8wa2g9sxx3ga8n",  // cenário D da empresa
-      AMPLA_URL: "https://hook.us2.make.com/umel30sgqx706kcb30droxs73ne5lv8h"    // cenário J (Ampla: produção, expedição, contagem)
+      AMPLA_URL: "https://hook.us2.make.com/umel30sgqx706kcb30droxs73ne5lv8h",   // cenário J (Ampla: produção, expedição, contagem)
+      PECAS_URL: "https://hook.us2.make.com/m6u2puqeol911n6jsfc35xooixa7q84q"    // cenário L (catálogo de peças ativas da Ampla)
     }
     // ,
     // novaempresa: {

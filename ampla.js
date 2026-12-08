@@ -105,13 +105,19 @@
     ["saidaGrupo", "saidaVenda"].forEach((id) => $(id).addEventListener("change", aplicarTipo));
   }
 
-  // peças
-  if (!pecas.length) $("semPecas").classList.remove("oculto");
-  pecas.forEach((p, i) => {
+  // peças: as do link + as escolhidas na busca do catálogo
+  function desenharPeca(p, i, removivel) {
     const d = document.createElement("div");
     d.className = "peca";
+    d.id = "peca" + i;
     const h = document.createElement("h3");
     h.textContent = p.nome + (p.un ? " (" + p.un + ")" : "");
+    if (removivel) {
+      const x = document.createElement("button");
+      x.type = "button"; x.className = "tirar"; x.textContent = "✕ tirar";
+      x.addEventListener("click", () => { p.removido = true; d.remove(); salvarRascunho(); atualizarSemPecas(); filtrarCatalogo(); });
+      h.appendChild(x);
+    }
     d.appendChild(h);
     const campo = (id, rot) => {
       const c = document.createElement("div");
@@ -130,13 +136,70 @@
       d.appendChild(campo("q" + i, forma === "expedicao" ? "Quantidade na carga" : "Quantidade contada"));
     }
     $("pecas").appendChild(d);
-  });
+    return d;
+  }
+  const ativas = () => pecas.filter((p) => !p.removido);
+  function atualizarSemPecas() { $("semPecas").classList.toggle("oculto", ativas().length > 0); }
+  pecas.forEach((p, i) => desenharPeca(p, i, false));
+  atualizarSemPecas();
+
+  // catálogo de peças cadastradas (busca com filtro). Guarda no celular para funcionar sem sinal.
+  const CHAVE_CAT = "ampla:catalogo";
+  let catalogo = (lerLocal(CHAVE_CAT) || {}).lista || [];
+  const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function adicionarDoCatalogo(item, focar) {
+    const ja = pecas.find((p) => !p.removido && (p.id ? p.id === item.id : p.nome === item.nome));
+    if (ja) { const el = $("q" + pecas.indexOf(ja)); if (el && focar) el.focus(); return; }
+    const p = { nome: item.nome, id: item.id || "", un: item.un || "", extra: true };
+    pecas.push(p);
+    desenharPeca(p, pecas.length - 1, true);
+    atualizarSemPecas();
+    salvarRascunho();
+    if (focar) { const el = $("q" + (pecas.length - 1)); if (el) el.focus(); }
+  }
+  function filtrarCatalogo() {
+    const q = semAcento($("buscaPeca").value).trim();
+    const usadas = new Set(ativas().map((p) => p.id || p.nome));
+    const lista = catalogo.filter((c) => !usadas.has(c.id || c.nome) && (!q || semAcento(c.nome).includes(q)));
+    const box = $("resultadosPeca");
+    box.innerHTML = "";
+    if (!catalogo.length) {
+      box.innerHTML = '<p class="dica">' + (navigator.onLine ? "Carregando a lista de peças…" : "Sem sinal: a lista de peças aparece quando o celular tiver sinal uma vez.") + "</p>";
+      return;
+    }
+    if (!lista.length) { box.innerHTML = '<p class="dica">Nenhuma peça encontrada com esse nome.</p>'; return; }
+    lista.slice(0, 30).forEach((c) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "itemPeca";
+      b.textContent = "+ " + c.nome + (c.un ? " (" + c.un + ")" : "");
+      b.addEventListener("click", () => { adicionarDoCatalogo(c, true); $("buscaPeca").value = ""; filtrarCatalogo(); });
+      box.appendChild(b);
+    });
+    if (lista.length > 30) box.insertAdjacentHTML("beforeend", '<p class="dica">Mais ' + (lista.length - 30) + ' peças: digite parte do nome para filtrar.</p>');
+  }
+  async function carregarCatalogo() {
+    if (!C.PECAS_URL || !navigator.onLine) { filtrarCatalogo(); return; }
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(C.PECAS_URL, { signal: ctl.signal, cache: "no-store" });
+      clearTimeout(t);
+      const lista = await r.json();
+      if (Array.isArray(lista)) {
+        catalogo = lista.filter((c) => c && c.nome);
+        guardarLocal(CHAVE_CAT, { quando: new Date().toISOString(), lista: catalogo });
+      }
+    } catch (e) { /* sem resposta: fica com a lista guardada */ }
+    filtrarCatalogo();
+  }
+  $("buscaPeca").addEventListener("input", filtrarCatalogo);
 
   // rascunho no celular (não perde o que digitou se fechar)
   const chaveRascunho = "ampla:" + forma + ":" + tarefa;
-  const campos = () => Array.from(document.querySelectorAll("#form input:not([type=file]):not([type=radio]), #form textarea, #form select"));
+  const campos = () => Array.from(document.querySelectorAll("#form input:not([type=file]):not([type=radio]):not(#buscaPeca), #form textarea, #form select"));
   (function restaurar() {
     const r = lerLocal(chaveRascunho) || {};
+    (r.__extras || []).forEach((x) => adicionarDoCatalogo(x, false));
     campos().forEach((el) => { if (r[el.id] != null && r[el.id] !== "") el.value = r[el.id]; });
     if (r.tipoSaida) { const el = document.querySelector('input[name=tipoSaida][value="' + r.tipoSaida + '"]'); if (el) { el.checked = true; el.dispatchEvent(new Event("change")); } }
   })();
@@ -147,6 +210,7 @@
     campos().forEach((el) => (r[el.id] = el.value));
     const t = document.querySelector("input[name=tipoSaida]:checked");
     if (t) r.tipoSaida = t.value;
+    r.__extras = pecas.filter((p) => p.extra && !p.removido).map((p) => ({ nome: p.nome, id: p.id, un: p.un }));
     guardarLocal(chaveRascunho, r);
   }
 
@@ -199,11 +263,11 @@
 
   // ---------- validação ----------
   function itens() {
-    return pecas.map((p, i) => ({
+    return pecas.map((p, i) => p.removido ? null : ({
       peca: p.nome, peca_id: p.id, unidade: p.un,
       quantidade: num($("q" + i)),
       perdas: forma === "producao" ? num($("p" + i)) : null
-    }));
+    })).filter(Boolean);
   }
   function validar() {
     const lista = itens();
@@ -213,17 +277,20 @@
       if (!s) return "Preencha a hora de fim do turno.";
       if (minutos(s) <= minutos(e)) return "O fim precisa ser depois do início (" + e + ").";
       if (minutos(s) > minutos(agoraHHMM()) + 2) return "O fim não pode ser depois de agora (" + agoraHHMM() + ").";
-      if (pecas.length && !lista.some((x) => (x.quantidade || 0) > 0 || (x.perdas || 0) > 0)) return "Informe a produção de pelo menos uma peça.";
+      if (!lista.length) return "Escolha pelo menos uma peça na lista.";
+      if (!lista.some((x) => (x.quantidade || 0) > 0 || (x.perdas || 0) > 0)) return "Informe a produção de pelo menos uma peça.";
     }
     if (forma === "expedicao") {
       const t = document.querySelector("input[name=tipoSaida]:checked");
       if (!t) return "Escolha para onde vai a carga: obra do grupo ou venda a terceiros.";
       if (t.value === "Obra do grupo" && !$("destino").value) return "Escolha o empreendimento de destino.";
       if (t.value === "Venda a terceiros" && !$("cliente").value.trim()) return "Escreva o nome do cliente.";
-      if (pecas.length && !lista.some((x) => (x.quantidade || 0) > 0)) return "Informe a quantidade de pelo menos uma peça.";
+      if (!lista.length) return "Escolha pelo menos uma peça na lista.";
+      if (!lista.some((x) => (x.quantidade || 0) > 0)) return "Informe a quantidade de pelo menos uma peça.";
     }
     if (forma === "estoque") {
-      if (pecas.length && !lista.some((x) => x.quantidade !== null)) return "Informe a contagem de pelo menos uma peça.";
+      if (!lista.length) return "Escolha pelo menos uma peça na lista.";
+      if (!lista.some((x) => x.quantidade !== null)) return "Informe a contagem de pelo menos uma peça.";
     }
     if (lista.some((x) => (x.quantidade !== null && x.quantidade < 0) || (x.perdas !== null && x.perdas < 0))) return "As quantidades não podem ser negativas.";
     if (!foto) return "Tire a foto antes de enviar.";
@@ -328,5 +395,7 @@
   }
   $("tela").classList.remove("oculto");
   $("rodape").classList.remove("oculto");
+  carregarCatalogo();
+  window.addEventListener("online", carregarCatalogo);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
