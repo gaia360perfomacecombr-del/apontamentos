@@ -7,6 +7,7 @@
   const tarefa = (P.get("tarefa") || "").trim();
   const tipo = (P.get("tipo") || "servico").toLowerCase();       // maquina | veiculo | servico
   const nomeTarefa = P.get("nome") || "";
+  const localTarefa = (P.get("local") || "").trim();             // local / talhão da tarefa (só leitura)
   const esperados = P.get("esperados") || "1";
   const maquina = P.get("maquina") || "", maquinaId = P.get("maquina_id") || "";
   const veiculo = P.get("veiculo") || "", veiculoId = P.get("veiculo_id") || "";
@@ -84,6 +85,7 @@
     (tipo === "maquina" ? (maquina ? "Máquina: " + maquina : "Apontamento de máquina") :
      tipo === "veiculo" ? (veiculo ? "Veículo: " + veiculo : "Apontamento de veículo") : "Serviço e materiais") +
     (dataTarefa ? " · " + dataTarefa.split("-").reverse().join("/") + (dataFim && dataFim !== dataTarefa ? " a " + dataFim.split("-").reverse().join("/") : "") : "");
+  if (localTarefa) { $("localTxt").textContent = "📍 Local: " + localTarefa; $("localTxt").classList.remove("oculto"); }
   document.title = (nomeTarefa || "Apontamento") + " – " + C.ASSISTENTE;
 
   // campos conforme o tipo
