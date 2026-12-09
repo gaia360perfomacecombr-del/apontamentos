@@ -1,5 +1,5 @@
 // Guarda o formulário no celular para abrir sem sinal.
-const VERSAO = "apontamentos-v26";
+const VERSAO = "apontamentos-v27";
 const ARQUIVOS = ["./", "index.html", "aprovar.html", "estilo.css", "config.js", "fila.js", "app.js", "aprovar.js", "ampla.html", "ampla.js", "abastecimento.html", "abastecimento.js", "manifest.json", "icone.svg", "icone-192.png", "icone-512.png", "nina.webp"];
 
 self.addEventListener("install", (e) => {

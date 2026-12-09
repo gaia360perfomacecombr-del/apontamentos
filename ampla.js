@@ -322,6 +322,8 @@
   $("foto").addEventListener("change", async (ev) => {
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
+    const recusa = window.fotoRecusada ? window.fotoRecusada(file) : "";
+    if (recusa) { ev.target.value = ""; mostrarErro(recusa); return; }
     $("botaoFoto").textContent = "Preparando a foto…";
     try {
       const hash = await sha256(await file.arrayBuffer());
@@ -486,6 +488,7 @@
   }
   $("tela").classList.remove("oculto");
   $("rodape").classList.remove("oculto");
+  if (!demo && window.ninaValidade) window.ninaValidade({ tarefa: tarefa, data: dataTarefa, func: P.get("func") || "" });
   carregarCatalogo();
   window.addEventListener("online", carregarCatalogo);
   if (forma === "expedicao") { carregarLocais(); carregarEquipe(); window.addEventListener("online", () => { carregarLocais(); carregarEquipe(); }); }

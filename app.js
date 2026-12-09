@@ -118,6 +118,7 @@
   });
   $("maxSeg").textContent = $("maxSeg2").textContent = C.VIDEO_MAX_SEG;
   $("tela").classList.remove("oculto");
+  if (!demo && window.ninaValidade) window.ninaValidade({ tarefa: tarefa, data: dataTarefa, func: P.get("func") || "" });
   if (demo) {
     const av = document.createElement("div");
     av.className = "aviso atencao";
@@ -290,6 +291,8 @@
   $("foto").addEventListener("change", async (ev) => {
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
+    const recusa = window.fotoRecusada ? window.fotoRecusada(file) : "";
+    if (recusa) { ev.target.value = ""; mostrarErro(recusa); return; }
     $("botaoFoto").textContent = "Preparando a foto…";
     try {
       const hash = await sha256(await file.arrayBuffer());

@@ -5,6 +5,7 @@
   const P = new URLSearchParams(location.search);
   const C = window.CONFIG;
   const chave = (P.get("k") || "").trim();
+  const respLinkFixo = () => String(P.get("resp") || "").replace(/[<>"\\]/g, "").trim().slice(0, 60);
   const demo = chave === "demo";
 
   document.addEventListener("DOMContentLoaded", () => { $("empresa").textContent = "Controle de diesel"; });
@@ -196,7 +197,16 @@
     else if ($("itemNome").value) susItem.definir({ rotulo: $("itemNome").value });
     if ($("frota").value) susFrota.definir({ rotulo: $("frota").value });
     mostrarAreas(); aplicarMov();
-    if (!$("responsavel").value) $("responsavel").value = (lerLocal("abast:responsavel") || P.get("resp") || "");
+    // Link por pessoa: com &resp= o responsável vem fixo do link e não pode ser trocado no celular
+    const respLink = String(P.get("resp") || "").replace(/[<>"\\]/g, "").trim().slice(0, 60);
+    if (respLink) {
+      $("responsavel").value = respLink;
+      $("responsavel").readOnly = true;
+      $("responsavel").title = "Este link é pessoal: o responsável é " + respLink + ".";
+      const dica = document.createElement("small"); dica.className = "dica";
+      dica.textContent = "Link pessoal de " + respLink + ". Se não for você, peça o seu link ao escritório.";
+      $("responsavel").insertAdjacentElement("afterend", dica);
+    } else if (!$("responsavel").value) $("responsavel").value = (lerLocal("abast:responsavel") || "");
   })();
   $("form").addEventListener("input", salvarRascunho);
   $("form").addEventListener("change", salvarRascunho);
@@ -219,6 +229,8 @@
   }
   $("foto").addEventListener("change", async (ev) => {
     const file = ev.target.files && ev.target.files[0]; if (!file) return;
+    const recusa = window.fotoRecusada ? window.fotoRecusada(file) : "";
+    if (recusa) { ev.target.value = ""; mostrarErro(recusa); return; }
     $("botaoFoto").textContent = "Preparando a foto…";
     try {
       const hash = await sha256(await file.arrayBuffer());
@@ -299,7 +311,7 @@
       frota: ent ? "" : $("frota").value, placa: v ? normPlaca($("placa").value) : "", areas: ent ? "" : areasSel().join("|"),
       km_ini: v ? num($("ini")) : null, km_fim: v ? num($("fim")) : null,
       hor_ini: !ent && !v ? num($("ini")) : null, hor_fim: !ent && !v ? num($("fim")) : null,
-      litros: num($("litros")), responsavel: $("responsavel").value.trim(),
+      litros: num($("litros")), responsavel: respLinkFixo() || $("responsavel").value.trim(), link_pessoal: respLinkFixo() ? 1 : 0,
       observacoes: $("obs").value.trim(), hora_celular: agora.toISOString(),
       foto_base64: foto.base64, foto_hash: foto.hash, offline_no_envio: !navigator.onLine
     };
