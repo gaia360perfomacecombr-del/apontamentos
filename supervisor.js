@@ -93,11 +93,14 @@
     const pecas = (j.pecas || []).map((p) => {
       const ult = conts.filter((c) => c.peca === p.id).sort((a, b) => (a.dia < b.dia ? 1 : -1))[0] || null;
       return { id: p.id, nome: txt(p, "Peça"), un: sel(p, "Unidade") || "un.", atual: num(p, "Estoque atual"), min: num(p, "Estoque mínimo"), ini: num(p, "Estoque inicial"),
-        prod: num(p, "Produzido"), exp: num(p, "Expedido"), repor: txt(p, "Repor"), ult };
+        prod: num(p, "Produzido"), exp: num(p, "Expedido"), queb: num(p, "Quebrado"), ajus: num(p, "Ajustes de contagem"), repor: txt(p, "Repor"), ult };
     });
     const meds = (j.medicoes || []).map((d) => ({ dia: dia(data(d, "Data")), litros: num(d, "Litros"), sis: num(d, "Saldo no sistema"), dif: num(d, "Diferença da medição"), resp: txt(d, "Responsável") }));
-    const tq = j.tanque ? { saldo: num({ properties: j.tanque }, "Saldo (L)"), cap: num({ properties: j.tanque }, "Capacidade (L)"), min: num({ properties: j.tanque }, "Estoque mínimo (L)"), situ: txt({ properties: j.tanque }, "Situação") } : null;
-    return { hoje, gerado: j.gerado, sup: j.supervisor || "", funcs, fNome, aps, tars, die, tq, pecas, meds };
+    const fechs = (j.fechamentos || []).map((f) => ({ item: sel(f, "Item"), peca: rel(f, "Peça")[0] || "", mes: dia(data(f, "Mês")), fin: num(f, "Estoque final"),
+      ae: num(f, "Acum. entradas") || 0, as: num(f, "Acum. saídas") || 0, aq: num(f, "Acum. quebras") || 0, aa: num(f, "Acum. acerto") || 0 })).sort((a, b) => (a.mes < b.mes ? 1 : -1));
+    const tP = j.tanque ? { properties: j.tanque } : null;
+    const tq = j.tanque ? { rec: num(tP, "Recebido (L)"), aba: num(tP, "Abastecido (L)"), ace: num(tP, "Acerto de inventário (L)"), saldo: num({ properties: j.tanque }, "Saldo (L)"), cap: num({ properties: j.tanque }, "Capacidade (L)"), min: num({ properties: j.tanque }, "Estoque mínimo (L)"), situ: txt({ properties: j.tanque }, "Situação") } : null;
+    return { hoje, gerado: j.gerado, sup: j.supervisor || "", funcs, fNome, aps, tars, die, tq, pecas, meds, fechs };
   }
 
   // ---------- desenho ----------
@@ -224,13 +227,25 @@
         (e.tHoje.length ? "<small>" + esc(e.tHoje.map((t) => t.nome).join(" · ")) + "</small>" : "") + '</div><span class="pl ' + cls[e.estado] + '">' + esc(e.estado) + "</span></div></div>";
     }).join("") : '<p class="vazio">Nenhum funcionário nesta área hoje.</p>';
   }
+  // Estoque do mês: inicial (final do último fechamento) + entradas − saídas − quebras ± acerto = final
+  const MES_NOME = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  function mesDoEstoque(f, iniPadrao, cE, cS, cQ, cA, un) {
+    const ini = f ? (f.fin || 0) : (iniPadrao || 0);
+    const e = (cE || 0) - (f ? f.ae : 0), s = (cS || 0) - (f ? f.as : 0), q = (cQ || 0) - (f ? f.aq : 0), a = (cA || 0) - (f ? f.aa : 0);
+    const fim = ini + e - s - q + a, u = " " + un;
+    const mes = MES_NOME[Number(D.hoje.slice(5, 7)) - 1];
+    return { fim, html: '<div class="formula"><small><b>Mês de ' + mes + "</b>" + (f ? " · inicial = final de " + MES_NOME[Number(f.mes.slice(5, 7)) - 1] : " · sem fechamento anterior, inicial = cadastro") + "</small>" +
+      "<small>Inicial " + fmtN(ini) + " + entradas " + fmtN(e) + " − saídas " + fmtN(s) + " − quebras " + fmtN(q) + " " + (a < 0 ? "− " : "+ ") + "acerto " + fmtN(Math.abs(a)) + " = <b>" + fmtN(fim) + u + "</b></small></div>" };
+  }
   function diesel() {
     let h = '<h3 style="font-size:16px;margin:4px 0 8px">⛽ Diesel</h3>';
     const tq = D.tq, med = D.meds[0];
     if (tq) {
       const pct = tq.cap ? Math.max(0, Math.min(100, Math.round((tq.saldo || 0) / tq.cap * 100))) : 0;
       const cor = tq.min != null && tq.saldo <= tq.min ? "var(--vermelho)" : (tq.min != null && tq.saldo <= tq.min * 1.25 ? "var(--laranja)" : "var(--verde)");
-      h += '<div class="lin"><b>Tanque principal · estoque final no sistema: ' + fmtN(tq.saldo) + ' L</b><small>' + (tq.cap ? "Capacidade " + fmtN(tq.cap) + " L" : "Capacidade não informada") + (tq.min != null ? " · mínimo " + fmtN(tq.min) + " L" : "") + "</small>" +
+      const fT = D.fechs.find((f) => f.item === "Diesel") || null;
+      const mT = mesDoEstoque(fT, 0, tq.rec, tq.aba, 0, tq.ace, "L");
+      h += '<div class="lin"><b>Tanque principal · estoque final no sistema: ' + fmtN(tq.saldo) + ' L</b>' + mT.html + '<small>' + (tq.cap ? "Capacidade " + fmtN(tq.cap) + " L" : "Capacidade não informada") + (tq.min != null ? " · mínimo " + fmtN(tq.min) + " L" : "") + "</small>" +
         (tq.cap ? '<div class="tanque"><i style="width:' + pct + "%;background:" + cor + '"></i></div>' : "") +
         (med ? "<small>Última medição física: " + br(med.dia) + " · " + fmtN(med.litros) + " L medidos" + (med.dif != null ? ' · diferença <b style="color:' + (med.dif < 0 ? "var(--vermelho)" : "var(--verde)") + '">' + (med.dif > 0 ? "+" : "") + fmtN(med.dif) + " L</b>" : "") + (med.resp ? " · " + esc(med.resp) : "") + "</small>"
              : '<small style="color:var(--laranja)">Ainda sem medição física do tanque. Faça pelo formulário do diesel, opção Medição.</small>') + "</div>";
@@ -250,7 +265,7 @@
       const baixo = p.min != null && p.atual != null && p.atual < p.min;
       const u = p.ult;
       return '<div class="lin"><div class="t"><div><b>' + esc(p.nome) + "</b><small>Estoque final no sistema: <b>" + fmtN(p.atual) + " " + esc(p.un) + "</b>" + (p.min != null ? " · mínimo " + fmtN(p.min) : "") + "</small>" +
-        "<small>Inicial " + fmtN(p.ini || 0) + " + produzido " + fmtN(p.prod || 0) + " − expedido " + fmtN(p.exp || 0) + "</small>" +
+        mesDoEstoque(D.fechs.find((f) => f.peca === p.id) || null, p.ini, p.prod, p.exp, p.queb, p.ajus, p.un).html +
         (u ? "<small>Última contagem física: " + br(u.dia) + " · " + fmtN(u.cont) + " contadas" + (u.dif != null ? ' · diferença <b style="color:' + (u.dif < 0 ? "var(--vermelho)" : "var(--verde)") + '">' + (u.dif > 0 ? "+" : "") + fmtN(u.dif) + "</b>" : "") + (u.aprov && u.aprov !== "De acordo" ? " · " + esc(u.aprov) : "") + "</small>"
            : '<small style="color:var(--laranja)">Sem contagem física nos últimos 45 dias.</small>') +
         '</div><span class="pl ' + (baixo ? "er" : "ok") + '">' + (baixo ? "Repor" : "OK") + "</span></div></div>";

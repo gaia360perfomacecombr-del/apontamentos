@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=28">
+<link rel="stylesheet" href="estilo.css?v=29">
 <style>
   .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
   .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
@@ -72,6 +72,13 @@
       </section>
 
       <!-- EXPEDIÇÃO: para onde vai a carga -->
+      <section class="cartao oculto" id="blocoQuebra">
+        <h2>Onde quebrou?</h2>
+        <label class="opcao"><input type="radio" name="ondeQuebrou" value="Pátio"><span><b>No pátio</b></span></label>
+        <label class="opcao"><input type="radio" name="ondeQuebrou" value="Carga ou transporte"><span><b>Na carga ou no transporte</b></span></label>
+        <label class="opcao"><input type="radio" name="ondeQuebrou" value="Estoque"><span><b>No estoque</b></span></label>
+        <label class="opcao"><input type="radio" name="ondeQuebrou" value="Outro"><span><b>Outro lugar</b> <span class="dica">(explique nas observações)</span></span></label>
+      </section>
       <section class="cartao oculto" id="blocoCarga">
         <h2>Para onde vai esta carga?</h2>
         <label class="opcao"><input type="radio" name="tipoSaida" value="Obra do grupo" id="saidaGrupo"><span><b>Obra do grupo</b><span class="dica">Entrega para um empreendimento nosso.</span></span></label>
@@ -139,8 +146,8 @@
   <button class="botao" id="principal" type="button">Enviar</button>
 </div>
 
-<script src="config.js?v=28"></script>
-<script src="fila.js?v=28"></script>
-<script src="ampla.js?v=28"></script>
+<script src="config.js?v=29"></script>
+<script src="fila.js?v=29"></script>
+<script src="ampla.js?v=29"></script>
 </body>
 </html>

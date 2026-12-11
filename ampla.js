@@ -7,7 +7,7 @@
 
   // ---------- dados que vêm no link ----------
   const tarefa = (P.get("tarefa") || "").trim();
-  const forma = (P.get("f") || "").toLowerCase();                 // producao | expedicao | estoque
+  const forma = (P.get("f") || "").toLowerCase();                 // producao | expedicao | estoque | quebra
   const nomeTarefa = P.get("nome") || "";
   const dataTarefa = (P.get("data") || "").slice(0, 10);
   const nomeFunc = (function () {
@@ -26,7 +26,7 @@
       fotoDica: "Tire a foto na hora, mostrando as peças boas produzidas hoje.",
       passos: ["<b>Turno:</b> confira a hora de início e de fim.",
         "<b>Peças boas:</b> quantas saíram perfeitas de cada tipo. Vão para o estoque.",
-        "<b>Perdas:</b> quantas quebraram ou saíram fora do padrão.",
+        "<b>Perdas na fabricação:</b> quantas saíram fora do padrão hoje (não entram no estoque). Peça pronta que quebrou depois vai no formulário de quebras.",
         "📷 <b>Foto:</b> tire na hora, mostrando as peças produzidas.",
         "Toque no botão verde <b>Enviar</b>. Sem sinal, a Nina guarda e envia sozinha depois."] },
     expedicao: { titulo: "Saída de carga", formulario: "Expedição (Ampla)", foto: "Foto da carga no caminhão",
@@ -42,7 +42,14 @@
       passos: ["<b>Conte</b> as peças de cada tipo no pátio, uma por uma.",
         "Informe a <b>quantidade contada</b>. Deixe em branco a peça que não contou.",
         "📷 <b>Foto:</b> do pátio com as peças.",
-        "Toque em <b>Enviar</b>. O escritório compara com o estoque do sistema."] }
+        "Toque em <b>Enviar</b>. O escritório compara com o estoque do sistema."] },
+    quebra: { titulo: "Quebra de peças", formulario: "Quebra (Ampla)", foto: "Foto das peças quebradas",
+      fotoDica: "Tire a foto na hora, mostrando as peças quebradas.",
+      passos: ["Use para <b>peça pronta</b> que quebrou no pátio, na carga ou no estoque. Perda na fabricação vai no formulário de produção.",
+        "<b>Onde quebrou:</b> escolha o lugar.",
+        "<b>Peças:</b> quantas quebraram de cada tipo. Elas saem do estoque.",
+        "📷 <b>Foto:</b> das peças quebradas.",
+        "Toque em <b>Enviar</b>. O supervisor confere e dá o de acordo."] }
   };
   const F = FORMAS[forma];
 
@@ -83,11 +90,12 @@
   document.title = F.titulo + " – " + C.ASSISTENTE;
   const ola = "Olá" + (nomeFunc ? ", " + nomeFunc : "") + "!";
   $("ninaFala").textContent = ola + " Aqui é a " + C.ASSISTENTE + ". 🦺 Use capacete, botina, luvas e óculos de proteção: sua vida em primeiro lugar! " +
-    (forma === "expedicao" ? "Registre cada carga que sair da fábrica." : forma === "estoque" ? "Conte com calma: o número certo vale mais que a pressa." : "No fim do turno, conte o que foi produzido e me envie.");
+    (forma === "expedicao" ? "Registre cada carga que sair da fábrica." : forma === "estoque" ? "Conte com calma: o número certo vale mais que a pressa." : forma === "quebra" ? "Quebrou alguma peça pronta? Registre aqui, com foto, para o estoque ficar certo." : "No fim do turno, conte o que foi produzido e me envie.");
   $("passos").innerHTML = F.passos.map((p) => "<li>" + p + "</li>").join("");
   $("fotoTitulo").textContent = F.foto;
   $("fotoDica").textContent = F.fotoDica;
-  $("pecasTitulo").textContent = forma === "producao" ? "Peças produzidas hoje" : forma === "expedicao" ? "Peças nesta carga" : "Peças contadas no pátio";
+  $("pecasTitulo").textContent = forma === "producao" ? "Peças produzidas hoje" : forma === "expedicao" ? "Peças nesta carga" : forma === "quebra" ? "Peças quebradas" : "Peças contadas no pátio";
+  if (forma === "quebra") $("blocoQuebra").classList.remove("oculto");
 
   // ---------- blocos conforme o formulário ----------
   if (forma === "producao") {
@@ -181,8 +189,8 @@
       return c;
     };
     const g = document.createElement("div"); g.className = forma === "producao" ? "duas" : "";
-    if (forma === "producao") g.append(campo("q" + idx, "Peças boas", q), campo("p" + idx, "Perdas", pe));
-    else g.append(campo("q" + idx, forma === "expedicao" ? "Quantidade de peças" : "Quantidade contada", q));
+    if (forma === "producao") g.append(campo("q" + idx, "Peças boas", q), campo("p" + idx, "Perdas na fabricação", pe));
+    else g.append(campo("q" + idx, forma === "expedicao" ? "Quantidade de peças" : forma === "quebra" ? "Quantidade quebrada" : "Quantidade contada", q));
     d.append(topo, l.sus.el, g);
     $("pecas").appendChild(d);
     linhas.push(l);
@@ -379,6 +387,11 @@
       if (erroLinhas) return erroLinhas;
       if (!lista.some((x) => (x.quantidade || 0) > 0)) return "Informe a quantidade de pelo menos uma peça.";
     }
+    if (forma === "quebra") {
+      if (!document.querySelector("input[name=ondeQuebrou]:checked")) return "Escolha onde as peças quebraram.";
+      if (erroLinhas) return erroLinhas;
+      if (!lista.some((x) => (x.quantidade || 0) > 0)) return "Informe quantas peças quebraram.";
+    }
     if (forma === "estoque") {
       if (erroLinhas) return erroLinhas;
       if (!lista.some((x) => x.quantidade !== null)) return "Informe a contagem de pelo menos uma peça.";
@@ -439,6 +452,7 @@
       motorista_txt: forma === "expedicao" ? $("motorista").value.trim() : "",
       responsavel_id: forma === "expedicao" ? responsavel().id : "",
       responsavel_nome: forma === "expedicao" ? responsavel().nome : "",
+      onde_quebrou: forma === "quebra" ? ((document.querySelector("input[name=ondeQuebrou]:checked") || {}).value || "") : "",
       observacoes: $("obs").value.trim(),
       hora_celular: agora.toISOString(),
       foto_base64: foto.base64,
@@ -469,7 +483,7 @@
     $("tela").classList.add("oculto");
     $("rodape").classList.add("oculto");
     $("pronto").classList.remove("oculto");
-    $("prontoTitulo").textContent = forma === "expedicao" ? "Carga registrada ✅" : forma === "estoque" ? "Contagem enviada ✅" : "Produção enviada ✅";
+    $("prontoTitulo").textContent = forma === "expedicao" ? "Carga registrada ✅" : forma === "estoque" ? "Contagem enviada ✅" : forma === "quebra" ? "Quebra registrada ✅" : "Produção enviada ✅";
     $("msgPronto").textContent = msg;
     $("prontoSub").textContent = forma === "expedicao"
       ? "Para registrar outra carga, toque em Registrar outra carga. O supervisor confere cada envio."
