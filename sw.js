@@ -1,6 +1,6 @@
 // Guarda o formulário no celular para abrir sem sinal.
-const VERSAO = "apontamentos-v27";
-const ARQUIVOS = ["./", "index.html", "aprovar.html", "estilo.css", "config.js", "fila.js", "app.js", "aprovar.js", "ampla.html", "ampla.js", "abastecimento.html", "abastecimento.js", "manifest.json", "icone.svg", "icone-192.png", "icone-512.png", "nina.webp"];
+const VERSAO = "apontamentos-v28";
+const ARQUIVOS = ["./", "index.html", "aprovar.html", "estilo.css", "config.js", "fila.js", "app.js", "aprovar.js", "ampla.html", "ampla.js", "abastecimento.html", "abastecimento.js", "supervisor.html", "supervisor.js", "manifest.json", "icone.svg", "icone-192.png", "icone-512.png", "nina.webp"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

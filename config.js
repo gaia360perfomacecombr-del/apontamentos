@@ -32,7 +32,8 @@
       PAINEL_URL: "https://hook.us2.make.com/sxzzgfk1tepi45bc5s8wa2g9sxx3ga8n",  // cenário D da empresa
       AMPLA_URL: "https://hook.us2.make.com/umel30sgqx706kcb30droxs73ne5lv8h",   // cenário J (Ampla: produção, expedição, contagem)
       PECAS_URL: "https://hook.us2.make.com/m6u2puqeol911n6jsfc35xooixa7q84q",   // cenário L (catálogo: peças da Ampla, locais e frota)
-      ABAST_URL: "https://hook.us2.make.com/9pxmb799owe141o9rf30iwkesxyhqf9a"    // cenário M (abastecimento de frota)
+      ABAST_URL: "https://hook.us2.make.com/9pxmb799owe141o9rf30iwkesxyhqf9a",   // cenário M (abastecimento de frota)
+      PANORAMA_URL: "https://hook.us2.make.com/dud6r479o0ktspvhjl25poaufh79k8m4"  // cenário Q (panorama do supervisor)
     }
     // ,
     // novaempresa: {
