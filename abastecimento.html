@@ -62,10 +62,11 @@
     <details class="instrucoes" open>
       <summary>📋 Como preencher</summary>
       <ol>
-        <li>Escolha <b>Saída</b> (abastecer veículo ou máquina) ou <b>Entrada</b> (diesel recebido no tanque).</li>
+        <li>Escolha <b>Saída</b> (abastecer veículo ou máquina), <b>Entrada</b> (diesel recebido no tanque) ou <b>Medição</b> (contagem física do tanque).</li>
         <li>Confira a <b>data</b>.</li>
         <li><b>Saída:</b> escolha o veículo (confira a <b>placa</b>) ou a máquina, a frota, a(s) área(s) e o KM ou horímetro.</li>
         <li><b>Entrada:</b> informe o fornecedor e o número da nota.</li>
+        <li><b>Medição:</b> meça o tanque (régua ou marcador), informe os litros e fotografe a medida. Faça pelo menos no último dia útil do mês.</li>
         <li>Informe os <b>litros</b> e quem é o responsável.</li>
         <li>📷 Tire a foto: <b>da bomba</b> na saída, <b>da nota ou do ticket</b> na entrada.</li>
         <li>Toque em <b>Enviar</b>. Para o próximo, use o <b>mesmo link</b>.</li>
@@ -77,6 +78,7 @@
         <h2>O que vai registrar?</h2>
         <label class="opcao"><input type="radio" name="mov" value="Saída" id="movSaida"><span><b>⛽ Saída – abastecimento</b><span class="dica">Diesel colocado em veículo ou máquina.</span></span></label>
         <label class="opcao"><input type="radio" name="mov" value="Entrada" id="movEntrada"><span><b>🛢️ Entrada – recebimento</b><span class="dica">Diesel que chegou e foi descarregado no tanque.</span></span></label>
+        <label class="opcao"><input type="radio" name="mov" value="Medição" id="movMedicao"><span><b>📏 Medição do tanque – contagem física</b><span class="dica">Quantos litros tem no tanque agora (régua ou marcador). Acerta o estoque.</span></span></label>
         <div class="campo oculto" id="campoData" style="margin-top:12px">
           <label for="data" id="dataRotulo">Data do abastecimento</label>
           <input type="date" id="data">

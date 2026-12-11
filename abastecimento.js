@@ -85,20 +85,20 @@
   $("data").max = hojeISO();
   $("data").min = isoDia(new Date(Date.now() - LIMITE_DIAS * 864e5));
   function aplicarMov() {
-    const m = mov(), ent = m === "Entrada";
+    const m = mov(), ent = m === "Entrada", med = m === "Medição";
     ["campoData", "blocoComum", "blocoFoto", "blocoObs"].forEach((id) => $(id).classList.toggle("oculto", !m));
     $("blocoEntrada").classList.toggle("oculto", !ent);
     $("blocoSaida").classList.toggle("oculto", m !== "Saída");
     if (!m) return;
     if (!$("data").value) $("data").value = hojeISO();
-    $("dataRotulo").textContent = ent ? "Data do recebimento" : "Data do abastecimento";
-    $("qtdTitulo").textContent = ent ? "Quantidade recebida" : "Abastecimento";
-    $("litrosRotulo").innerHTML = ent ? 'Litros recebidos <span class="dica">(conforme a nota)</span>' : 'Quantidade abastecida <span class="dica">(litros de diesel)</span>';
-    $("respRotulo").textContent = ent ? "Responsável pelo recebimento" : "Responsável pelo abastecimento";
-    $("fotoTitulo").textContent = ent ? "Foto da nota fiscal ou do ticket" : "Foto da bomba";
-    $("fotoDica").textContent = ent ? "Fotografe a nota ou o ticket de entrega com os litros legíveis." : "Tire a foto na hora, mostrando o visor da bomba com os litros.";
+    $("dataRotulo").textContent = med ? "Data da medição" : ent ? "Data do recebimento" : "Data do abastecimento";
+    $("qtdTitulo").textContent = med ? "Medição do tanque" : ent ? "Quantidade recebida" : "Abastecimento";
+    $("litrosRotulo").innerHTML = med ? 'Litros no tanque agora <span class="dica">(pela régua ou pelo marcador)</span>' : ent ? 'Litros recebidos <span class="dica">(conforme a nota)</span>' : 'Quantidade abastecida <span class="dica">(litros de diesel)</span>';
+    $("respRotulo").textContent = med ? "Responsável pela medição" : ent ? "Responsável pelo recebimento" : "Responsável pelo abastecimento";
+    $("fotoTitulo").textContent = med ? "Foto da régua ou do marcador" : ent ? "Foto da nota fiscal ou do ticket" : "Foto da bomba";
+    $("fotoDica").textContent = med ? "Tire a foto na hora, mostrando a medida do tanque legível." : ent ? "Fotografe a nota ou o ticket de entrega com os litros legíveis." : "Tire a foto na hora, mostrando o visor da bomba com os litros.";
   }
-  ["movSaida", "movEntrada"].forEach((id) => $(id).addEventListener("change", () => { aplicarMov(); salvarRascunho(); mostrarErro(""); }));
+  ["movSaida", "movEntrada", "movMedicao"].forEach((id) => $(id).addEventListener("change", () => { aplicarMov(); salvarRascunho(); mostrarErro(""); }));
 
   const tipo = () => { const t = document.querySelector("input[name=tipo]:checked"); return t ? t.value : ""; };
   const susItem = criarSuspenso({
@@ -220,7 +220,7 @@
     const w = Math.round(img.naturalWidth * escala), h = Math.round(img.naturalHeight * escala);
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
     const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, w, h);
-    const carimbo = new Date().toLocaleString("pt-BR") + (mov() === "Entrada" ? " · Recebimento de diesel" : " · Abastecimento");
+    const carimbo = new Date().toLocaleString("pt-BR") + (mov() === "Medição" ? " · Medição do tanque" : mov() === "Entrada" ? " · Recebimento de diesel" : " · Abastecimento");
     const fs = Math.max(14, Math.round(w / 45));
     ctx.font = "bold " + fs + "px sans-serif"; ctx.fillStyle = "rgba(0,0,0,.55)";
     ctx.fillRect(0, h - fs * 1.8, ctx.measureText(carimbo).width + fs, fs * 1.8);
@@ -244,11 +244,19 @@
   // ---------- validação ----------
   function validar() {
     const m = mov();
-    if (!m) return "Escolha se é uma saída (abastecimento) ou uma entrada (recebimento).";
+    if (!m) return "Escolha se é uma saída (abastecimento), uma entrada (recebimento) ou uma medição do tanque.";
     const d = $("data").value;
     if (!d) return "Informe a data.";
     if (d > hojeISO()) return "A data não pode ser no futuro.";
     if (d < $("data").min) return "A data está muito antiga (mais de " + LIMITE_DIAS + " dias). Fale com o escritório.";
+    if (m === "Medição") {
+      const lm = num($("litros"));
+      if (lm === null || lm <= 0) return "Informe quantos litros a régua ou o marcador mostram.";
+      if (lm > 60000) return "Confira os litros: " + lm + " parece alto demais.";
+      if (!$("responsavel").value.trim()) return "Escreva o nome do responsável pela medição.";
+      if (!foto) return "Tire a foto da régua ou do marcador antes de enviar.";
+      return "";
+    }
     if (m === "Entrada") {
       if (!$("fornecedor").value.trim()) return "Escreva o fornecedor do diesel.";
       const lr = num($("litros"));
@@ -296,18 +304,18 @@
   async function enviar() {
     const msg = validar(); mostrarErro(msg); if (msg) return;
     $("principal").disabled = true; $("principal").textContent = "Guardando…";
-    const agora = new Date(); const ent = mov() === "Entrada";
+    const agora = new Date(); const med = mov() === "Medição"; const ent = mov() === "Entrada" || med;
     const t = ent ? "" : tipo(); const v = t === "Veículo";
     const outro = !ent && !$("campoOutro").classList.contains("oculto");
     const limpo = (x) => String(x || "").replace(/["\\]/g, "").trim().slice(0, 200);
     const envio = {
-      movimento: ent ? "Entrada" : "Saída",
-      fornecedor: ent ? limpo($("fornecedor").value) : "", nota_fiscal: ent ? limpo($("nf").value) : "",
-      valor: ent ? num($("valor")) : null,
+      movimento: med ? "Medição" : ent ? "Entrada" : "Saída",
+      fornecedor: ent && !med ? limpo($("fornecedor").value) : "", nota_fiscal: ent && !med ? limpo($("nf").value) : "",
+      valor: ent && !med ? num($("valor")) : null,
       id: novoId(), versao: 1, evento: "abastecimento", chave, emp: C.EMP, envio_url: C.ABAST_URL,
       criado_em: agora.toISOString(), dia: $("data").value || hojeISO(),
       tipo: t, item_id: ent || outro ? "" : $("itemId").value,
-      item_nome: ent ? limpo($("fornecedor").value) : outro ? $("outroNome").value.trim() : $("itemNome").value,
+      item_nome: med ? "Tanque principal" : ent ? limpo($("fornecedor").value) : outro ? $("outroNome").value.trim() : $("itemNome").value,
       frota: ent ? "" : $("frota").value, placa: v ? normPlaca($("placa").value) : "", areas: ent ? "" : areasSel().join("|"),
       km_ini: v ? num($("ini")) : null, km_fim: v ? num($("fim")) : null,
       hor_ini: !ent && !v ? num($("ini")) : null, hor_fim: !ent && !v ? num($("fim")) : null,
@@ -326,7 +334,7 @@
     pronto(subiu && !restantes ? "A " + C.ASSISTENTE + " já enviou." : "A " + C.ASSISTENTE + " guardou no celular. Sobe sozinho quando tiver sinal — se demorar, abra este link de novo com sinal.");
   }
   function pronto(msg) {
-    $("prontoTitulo").textContent = mov() === "Entrada" ? "Recebimento registrado ✅" : "Abastecimento registrado ✅"; $("tela").classList.add("oculto"); $("rodape").classList.add("oculto"); $("pronto").classList.remove("oculto"); $("msgPronto").textContent = msg; window.scrollTo(0, 0); }
+    $("prontoTitulo").textContent = mov() === "Medição" ? "Medição registrada ✅" : mov() === "Entrada" ? "Recebimento registrado ✅" : "Abastecimento registrado ✅"; $("tela").classList.add("oculto"); $("rodape").classList.add("oculto"); $("pronto").classList.remove("oculto"); $("msgPronto").textContent = msg; window.scrollTo(0, 0); }
   $("principal").addEventListener("click", enviar);
   $("novo").addEventListener("click", () => { guardarLocal(CHAVE_RASC, null); location.reload(); });
 
