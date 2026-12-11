@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=29">
+<link rel="stylesheet" href="estilo.css?v=30">
 <style>
   .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
   .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
@@ -62,11 +62,12 @@
     <details class="instrucoes" open>
       <summary>📋 Como preencher</summary>
       <ol>
-        <li>Escolha <b>Saída</b> (abastecer veículo ou máquina), <b>Entrada</b> (diesel recebido no tanque) ou <b>Medição</b> (contagem física do tanque).</li>
+        <li>Escolha <b>Saída</b> (abastecer veículo ou máquina), <b>Entrada</b> (diesel recebido no tanque), <b>Medição</b> (contagem física do tanque) ou <b>Perda</b> (vazamento, furto ou derramamento).</li>
         <li>Confira a <b>data</b>.</li>
         <li><b>Saída:</b> escolha o veículo (confira a <b>placa</b>) ou a máquina, a frota, a(s) área(s) e o KM ou horímetro.</li>
         <li><b>Entrada:</b> informe o fornecedor e o número da nota.</li>
         <li><b>Medição:</b> meça o tanque (régua ou marcador), informe os litros e fotografe a medida. Faça pelo menos no último dia útil do mês.</li>
+        <li><b>Perda:</b> informe os litros perdidos (estimativa), o motivo, explique o que aconteceu e fotografe o local. Avise o supervisor na hora.</li>
         <li>Informe os <b>litros</b> e quem é o responsável.</li>
         <li>📷 Tire a foto: <b>da bomba</b> na saída, <b>da nota ou do ticket</b> na entrada.</li>
         <li>Toque em <b>Enviar</b>. Para o próximo, use o <b>mesmo link</b>.</li>
@@ -79,6 +80,7 @@
         <label class="opcao"><input type="radio" name="mov" value="Saída" id="movSaida"><span><b>⛽ Saída – abastecimento</b><span class="dica">Diesel colocado em veículo ou máquina.</span></span></label>
         <label class="opcao"><input type="radio" name="mov" value="Entrada" id="movEntrada"><span><b>🛢️ Entrada – recebimento</b><span class="dica">Diesel que chegou e foi descarregado no tanque.</span></span></label>
         <label class="opcao"><input type="radio" name="mov" value="Medição" id="movMedicao"><span><b>📏 Medição do tanque – contagem física</b><span class="dica">Quantos litros tem no tanque agora (régua ou marcador). Acerta o estoque.</span></span></label>
+        <label class="opcao"><input type="radio" name="mov" value="Perda" id="movPerda"><span><b>⚠️ Perda de diesel</b><span class="dica">Diesel que vazou, foi furtado ou derramado. Sai do estoque.</span></span></label>
         <div class="campo oculto" id="campoData" style="margin-top:12px">
           <label for="data" id="dataRotulo">Data do abastecimento</label>
           <input type="date" id="data">
@@ -92,6 +94,14 @@
           <div class="campo"><label for="nf">Nº da nota fiscal</label><input type="text" id="nf" inputmode="numeric" autocomplete="off"></div>
           <div class="campo"><label for="valor">Valor total <span class="dica">(R$, opcional)</span></label><input type="number" inputmode="decimal" step="any" min="0" id="valor"></div>
         </div>
+      </section>
+
+      <section class="cartao oculto" id="blocoPerda">
+        <h2>O que aconteceu?</h2>
+        <label class="opcao"><input type="radio" name="motivo" value="Vazamento" id="motVazamento"><span><b>Vazamento</b><span class="dica">Tanque, mangueira, bomba ou registro.</span></span></label>
+        <label class="opcao"><input type="radio" name="motivo" value="Furto" id="motFurto"><span><b>Furto</b><span class="dica">Diesel retirado sem autorização.</span></span></label>
+        <label class="opcao"><input type="radio" name="motivo" value="Derramamento" id="motDerramamento"><span><b>Derramamento</b><span class="dica">Caiu no chão durante o abastecimento ou o descarregamento.</span></span></label>
+        <label class="opcao"><input type="radio" name="motivo" value="Outro" id="motOutro"><span><b>Outro</b><span class="dica">Explique nas observações.</span></span></label>
       </section>
 
       <div id="blocoSaida" class="oculto">
@@ -151,7 +161,7 @@
       </section>
 
       <section class="cartao oculto" id="blocoObs">
-        <h2>Observações <span class="dica">(opcional)</span></h2>
+        <h2>Observações <span class="dica" id="obsDica">(opcional)</span></h2>
         <textarea id="obs" placeholder="Algum problema na bomba, vazamento, abastecimento parcial…"></textarea>
       </section>
     </form>
@@ -174,8 +184,8 @@
   <button class="botao" id="principal" type="button">Enviar</button>
 </div>
 
-<script src="config.js?v=29"></script>
-<script src="fila.js?v=29"></script>
-<script src="abastecimento.js?v=29"></script>
+<script src="config.js?v=30"></script>
+<script src="fila.js?v=30"></script>
+<script src="abastecimento.js?v=30"></script>
 </body>
 </html>

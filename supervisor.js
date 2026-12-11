@@ -87,7 +87,7 @@
     const die = (j.diesel || []).map((d) => ({
       mov: sel(d, "Movimento"), litros: num(d, "Litros") || 0, dia: dia(data(d, "Data")), hora: hora(data(d, "Hora no celular")),
       item: [txt(d, "Identificação") || txt(d, "Registro"), txt(d, "Placa")].filter(Boolean).join(" · "),
-      resp: txt(d, "Responsável"), areas: multi(d, "Área(s) de trabalho").join(", "), vf: sel(d, "Verificação da foto")
+      resp: txt(d, "Responsável"), motivo: sel(d, "Motivo da perda"), obs: txt(d, "Observações"), areas: multi(d, "Área(s) de trabalho").join(", "), vf: sel(d, "Verificação da foto")
     }));
     const conts = (j.contagens || []).map((c) => ({ peca: rel(c, "Peça")[0] || "", dia: dia(data(c, "Data")), cont: num(c, "Quantidade contada"), sis: num(c, "Estoque no sistema"), dif: num(c, "Diferença"), aprov: txt(c, "Aprovação") }));
     const pecas = (j.pecas || []).map((p) => {
@@ -99,7 +99,7 @@
     const fechs = (j.fechamentos || []).map((f) => ({ item: sel(f, "Item"), peca: rel(f, "Peça")[0] || "", mes: dia(data(f, "Mês")), fin: num(f, "Estoque final"),
       ae: num(f, "Acum. entradas") || 0, as: num(f, "Acum. saídas") || 0, aq: num(f, "Acum. quebras") || 0, aa: num(f, "Acum. acerto") || 0 })).sort((a, b) => (a.mes < b.mes ? 1 : -1));
     const tP = j.tanque ? { properties: j.tanque } : null;
-    const tq = j.tanque ? { rec: num(tP, "Recebido (L)"), aba: num(tP, "Abastecido (L)"), ace: num(tP, "Acerto de inventário (L)"), saldo: num({ properties: j.tanque }, "Saldo (L)"), cap: num({ properties: j.tanque }, "Capacidade (L)"), min: num({ properties: j.tanque }, "Estoque mínimo (L)"), situ: txt({ properties: j.tanque }, "Situação") } : null;
+    const tq = j.tanque ? { rec: num(tP, "Recebido (L)"), aba: num(tP, "Abastecido (L)"), per: num(tP, "Perdido (L)"), ace: num(tP, "Acerto de inventário (L)"), saldo: num({ properties: j.tanque }, "Saldo (L)"), cap: num({ properties: j.tanque }, "Capacidade (L)"), min: num({ properties: j.tanque }, "Estoque mínimo (L)"), situ: txt({ properties: j.tanque }, "Situação") } : null;
     return { hoje, gerado: j.gerado, sup: j.supervisor || "", funcs, fNome, aps, tars, die, tq, pecas, meds, fechs };
   }
 
@@ -137,6 +137,8 @@
     if (revisar) al.push(["", revisar + " para revisar horário ou foto", "f:revisar"]);
     if (semInicio) al.push(["", semInicio + " sem início até 9h30", "f:sem"]);
     if (vencendo) al.push(["", vencendo + (vencendo === 1 ? " link vence" : " links vencem") + " em até 2 dias", "f:vencendo"]);
+    const perdas = D.die.filter((d) => d.mov === "Perda");
+    if (perdas.length) al.push(["r", "Perda de diesel nos últimos 7 dias: " + fmtN(perdas.reduce((x, d) => x + d.litros, 0)) + " L (" + perdas.length + (perdas.length === 1 ? " registro)" : " registros)"), "v:diesel"]);
     if (baixo) al.push(["r", "Tanque no estoque mínimo ou abaixo: " + fmtN(D.tq.saldo) + " L", "v:diesel"]);
     const repor = D.pecas.filter((p) => p.min != null && p.atual != null && p.atual < p.min).length;
     if (repor && (!area || area === "Ampla")) al.push(["", repor + (repor === 1 ? " peça da Ampla abaixo" : " peças da Ampla abaixo") + " do estoque mínimo", "v:diesel"]);
@@ -229,13 +231,13 @@
   }
   // Estoque do mês: inicial (final do último fechamento) + entradas − saídas − quebras ± acerto = final
   const MES_NOME = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-  function mesDoEstoque(f, iniPadrao, cE, cS, cQ, cA, un) {
+  function mesDoEstoque(f, iniPadrao, cE, cS, cQ, cA, un, rotQ) {
     const ini = f ? (f.fin || 0) : (iniPadrao || 0);
     const e = (cE || 0) - (f ? f.ae : 0), s = (cS || 0) - (f ? f.as : 0), q = (cQ || 0) - (f ? f.aq : 0), a = (cA || 0) - (f ? f.aa : 0);
     const fim = ini + e - s - q + a, u = " " + un;
     const mes = MES_NOME[Number(D.hoje.slice(5, 7)) - 1];
     return { fim, html: '<div class="formula"><small><b>Mês de ' + mes + "</b>" + (f ? " · inicial = final de " + MES_NOME[Number(f.mes.slice(5, 7)) - 1] : " · sem fechamento anterior, inicial = cadastro") + "</small>" +
-      "<small>Inicial " + fmtN(ini) + " + entradas " + fmtN(e) + " − saídas " + fmtN(s) + " − quebras " + fmtN(q) + " " + (a < 0 ? "− " : "+ ") + "acerto " + fmtN(Math.abs(a)) + " = <b>" + fmtN(fim) + u + "</b></small></div>" };
+      "<small>Inicial " + fmtN(ini) + " + entradas " + fmtN(e) + " − saídas " + fmtN(s) + " − " + (rotQ || "quebras") + " " + fmtN(q) + " " + (a < 0 ? "− " : "+ ") + "acerto " + fmtN(Math.abs(a)) + " = <b>" + fmtN(fim) + u + "</b></small></div>" };
   }
   function diesel() {
     let h = '<h3 style="font-size:16px;margin:4px 0 8px">⛽ Diesel</h3>';
@@ -244,7 +246,7 @@
       const pct = tq.cap ? Math.max(0, Math.min(100, Math.round((tq.saldo || 0) / tq.cap * 100))) : 0;
       const cor = tq.min != null && tq.saldo <= tq.min ? "var(--vermelho)" : (tq.min != null && tq.saldo <= tq.min * 1.25 ? "var(--laranja)" : "var(--verde)");
       const fT = D.fechs.find((f) => f.item === "Diesel") || null;
-      const mT = mesDoEstoque(fT, 0, tq.rec, tq.aba, 0, tq.ace, "L");
+      const mT = mesDoEstoque(fT, 0, tq.rec, tq.aba, tq.per, tq.ace, "L", "perdas");
       h += '<div class="lin"><b>Tanque principal · estoque final no sistema: ' + fmtN(tq.saldo) + ' L</b>' + mT.html + '<small>' + (tq.cap ? "Capacidade " + fmtN(tq.cap) + " L" : "Capacidade não informada") + (tq.min != null ? " · mínimo " + fmtN(tq.min) + " L" : "") + "</small>" +
         (tq.cap ? '<div class="tanque"><i style="width:' + pct + "%;background:" + cor + '"></i></div>' : "") +
         (med ? "<small>Última medição física: " + br(med.dia) + " · " + fmtN(med.litros) + " L medidos" + (med.dif != null ? ' · diferença <b style="color:' + (med.dif < 0 ? "var(--vermelho)" : "var(--verde)") + '">' + (med.dif > 0 ? "+" : "") + fmtN(med.dif) + " L</b>" : "") + (med.resp ? " · " + esc(med.resp) : "") + "</small>"
@@ -254,7 +256,10 @@
     const s = hoje.filter((d) => d.mov === "Saída").reduce((a, d) => a + d.litros, 0), e = hoje.filter((d) => d.mov === "Entrada").reduce((a, d) => a + d.litros, 0);
     h += '<div class="kpis"><div class="kpi"><b>' + fmtN(s) + ' L</b><span>Saídas hoje</span></div><div class="kpi"><b>' + fmtN(e) + " L</b><span>Entradas hoje</span></div></div>";
     h += D.die.length ? D.die.slice(0, 30).map((d) => {
-      const m = d.mov === "Medição";
+      const m = d.mov === "Medição", pe = d.mov === "Perda";
+      if (pe) return '<div class="lin"><div class="t"><div><b>⚠️ Perda de diesel' + (d.motivo ? " · " + esc(d.motivo) : "") + "</b><small>" +
+        esc([br(d.dia) + (d.hora ? " " + d.hora : ""), d.resp].filter(Boolean).join(" · ")) + "</small>" + (d.obs ? "<small>" + esc(d.obs) + "</small>" : "") +
+        '</div><span class="pl er">−' + fmtN(d.litros) + " L</span></div></div>";
       return '<div class="lin"><div class="t"><div><b>' + esc(m ? "Medição do tanque" : d.item || (d.mov === "Entrada" ? "Recebimento no tanque" : "Abastecimento")) + "</b><small>" +
         esc([br(d.dia) + (d.hora ? " " + d.hora : ""), d.resp, d.areas].filter(Boolean).join(" · ")) + "</small>" + (d.vf && d.vf !== "OK" && d.vf !== "Foto não verificada" ? '<small style="color:var(--vermelho)">⚠ ' + esc(d.vf) + "</small>" : "") +
         '</div><span class="pl ' + (m ? "az" : d.mov === "Entrada" ? "ok" : "at") + '">' + (m ? "📏 " : d.mov === "Entrada" ? "+" : "−") + fmtN(d.litros) + " L</span></div></div>";
