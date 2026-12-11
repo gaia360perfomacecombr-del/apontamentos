@@ -3,28 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f6b45">
+<meta name="theme-color" content="#1C211F">
 <meta name="robots" content="noindex">
 <title>Panorama do supervisor – Nina</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="estilo.css?v=31">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css?v=32">
 <style>
 main{padding-bottom:96px}
 .ola{display:flex;gap:12px;align-items:center;margin:4px 0 10px}
-.ola img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--verde2)}
+.ola img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
 .ola h1{font-size:21px;margin:0}.ola p{margin:0;color:var(--suave);font-size:13px}
-.fala{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 12px}
+.fala{background:var(--cartao);border:0;border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 12px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
-.chip{flex:none;border:1px solid var(--borda);background:var(--cartao);color:var(--texto);border-radius:99px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
-.chip.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.chip{flex:none;border:0;font-weight:600;background:var(--cartao);color:var(--texto);border-radius:99px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--lima);color:var(--grafite)}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 14px}
-.kpi{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
+.kpi{background:var(--cartao);border:0;border-radius:12px;padding:10px 12px}
 .kpi b{display:block;font-size:24px;line-height:1.1}.kpi span{font-size:13px;color:var(--suave)}
 .alerta{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 14px;margin:0 0 8px;font:inherit;font-size:15px;cursor:pointer;background:var(--laranja2);color:var(--laranja)}
 .alerta.r{background:var(--vermelho2);color:var(--vermelho)}.alerta.ok{background:var(--verde2);color:var(--verde);cursor:default}
 h2.sec{font-size:17px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
-.lin{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.lin{background:var(--cartao);border:0;border-radius:12px;padding:10px 12px;margin:0 0 8px}
 .lin .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .lin small{display:block;color:var(--suave);font-size:13px}
 .pl{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;background:var(--fundo);color:var(--suave)}
@@ -36,12 +37,12 @@ h2.sec{font-size:17px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .busca{font-size:16px!important;padding:10px 12px!important;margin-bottom:8px}
 .formula{background:var(--fundo);border-radius:8px;padding:6px 8px;margin:6px 0}.formula small{font-size:12.5px}
 .tanque{height:12px;background:var(--fundo);border-radius:6px;overflow:hidden;margin:6px 0}.tanque i{display:block;height:100%}
-.passo{display:flex;gap:10px;margin:0 0 10px;font-size:15px}.passo b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--verde);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.passo{display:flex;gap:10px;margin:0 0 10px;font-size:15px}.passo b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--lima);color:var(--grafite);display:flex;align-items:center;justify-content:center;font-size:13px}
 .trava{font-size:12px;font-weight:600;color:var(--suave);margin-left:auto}
-nav.abas{position:fixed;left:0;right:0;bottom:0;background:var(--cartao);border-top:1px solid var(--borda);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.abas{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav.abas button{flex:1;max-width:112px;border:0;background:none;font:inherit;font-size:12px;color:var(--suave);padding:9px 2px 10px;cursor:pointer}
 nav.abas button span{display:block;font-size:19px;line-height:1.2}
-nav.abas button.on{color:var(--verde);font-weight:700}
+nav.abas button.on{color:var(--grafite);font-weight:700}
 .vazio{color:var(--suave);font-size:14px;padding:8px 2px}
 </style>
 </head>
@@ -103,7 +104,7 @@ nav.abas button.on{color:var(--verde);font-weight:700}
   <button type="button" data-v="diesel"><span>📦</span>Estoque</button>
   <button type="button" data-v="ajuda"><span>❓</span>Como usar</button>
 </nav>
-<script src="config.js?v=31"></script>
-<script src="supervisor.js?v=31"></script>
+<script src="config.js?v=32"></script>
+<script src="supervisor.js?v=32"></script>
 </body>
 </html>

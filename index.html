@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f6b45">
+<meta name="theme-color" content="#1C211F">
 <title>Nina – suas tarefas</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=31">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css?v=32">
 </head>
 <body>
 <main>
@@ -22,10 +23,8 @@
   </div>
 
   <div id="tela" class="oculto">
-    <h1 id="titulo">Tarefa</h1>
-    <p class="sub" id="subtitulo"></p>
-    <p class="sub local oculto" id="localTxt"></p>
-    <div class="nina"><img class="nina-avatar" src="nina.webp" alt="Nina" width="56" height="56"><span id="ninaFala">Olá! Aqui é a Nina, sua parceira nesta tarefa.</span></div>
+    <div class="ola"><img class="nina-avatar" src="nina.webp" alt="Nina" width="44" height="44"><div><h1 id="titulo">Tarefa</h1><p class="sub" id="subtitulo"></p><p class="sub local oculto" id="localTxt"></p></div></div>
+    <div class="nina"><span id="ninaFala">Olá! Aqui é a Nina, sua parceira nesta tarefa.</span></div>
 
     <section class="cartao progresso oculto" id="progresso">
       <div class="prog-topo"><b id="progDia">Dia 1</b><span id="progTxt"></span></div>
@@ -49,7 +48,7 @@
           <li><b>Início do serviço:</b> já vem com a hora de agora. Só mude se você começou este serviço antes de abrir o link.</li>
           <li data-tipo="maquina"><b>Horímetro inicial:</b> anote o número que aparece no painel da máquina, antes de começar o serviço.</li>
           <li data-tipo="veiculo"><b>KM inicial:</b> anote a quilometragem do painel do veículo, antes de sair.</li>
-          <li>Toque no botão verde <b>Salvar início</b>. Depois pode fechar: funciona mesmo sem sinal.</li>
+          <li>Toque no botão <b>Salvar início</b>. Depois pode fechar: funciona mesmo sem sinal.</li>
         </ol>
       </details>
       <section class="cartao">
@@ -93,7 +92,7 @@
           <li data-evid="video">🎥 <b>Vídeo:</b> grave na hora, até 20 segundos, andando ao redor do serviço para mostrar o que foi feito.</li>
           <li data-evid="ambos">🎥 <b>Vídeo:</b> no dia em que concluir a tarefa, grave também um vídeo de até 20 segundos andando ao redor do serviço.</li>
           <li><b>Observações:</b> conte se houve chuva, falta de material, máquina parada ou outro problema.</li>
-          <li>Toque no botão verde para <b>enviar</b>. Sem sinal, a Nina guarda e envia sozinha depois.</li>
+          <li>Toque no botão <b>Enviar</b>. Sem sinal, a Nina guarda e envia sozinha depois.</li>
         </ol>
       </details>
       <section class="cartao" id="blocoComo">
@@ -178,8 +177,8 @@
   <button class="botao" id="principal" type="button">Salvar início</button>
 </div>
 
-<script src="config.js?v=31"></script>
-<script src="fila.js?v=31"></script>
-<script src="app.js?v=31"></script>
+<script src="config.js?v=32"></script>
+<script src="fila.js?v=32"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>

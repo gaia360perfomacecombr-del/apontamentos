@@ -28,7 +28,7 @@
         "<b>Peças boas:</b> quantas saíram perfeitas de cada tipo. Vão para o estoque.",
         "<b>Perdas na fabricação:</b> quantas saíram fora do padrão hoje (não entram no estoque). Peça pronta que quebrou depois vai no formulário de quebras.",
         "📷 <b>Foto:</b> tire na hora, mostrando as peças produzidas.",
-        "Toque no botão verde <b>Enviar</b>. Sem sinal, a Nina guarda e envia sozinha depois."] },
+        "Toque no botão <b>Enviar</b>. Sem sinal, a Nina guarda e envia sozinha depois."] },
     expedicao: { titulo: "Saída de carga", formulario: "Expedição (Ampla)", foto: "Foto da carga no caminhão",
       fotoDica: "Tire a foto da carga já arrumada, antes de sair.",
       passos: ["<b>Para onde vai:</b> obra do grupo ou venda a terceiros.",

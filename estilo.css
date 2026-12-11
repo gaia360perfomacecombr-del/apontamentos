@@ -1,6 +1,6 @@
-:root{--fundo:#f4f1ea;--cartao:#fff;--texto:#1d2a22;--suave:#5f6b63;--verde:#1f6b45;--verde2:#e3f0e8;--laranja:#b85c12;--laranja2:#fbeee2;--vermelho:#a8322a;--vermelho2:#f8e5e3;--borda:#d9d4c7;--raio:14px}
+:root{--fundo:#fff;--cartao:#F3F6F3;--texto:#1C211F;--suave:#5b645f;--verde:#1f7a3a;--verde2:#e2f4e6;--laranja:#8a5a00;--laranja2:#fdf1d6;--vermelho:#a3261c;--vermelho2:#fbe3e1;--borda:#e1e6e2;--raio:12px;--grafite:#1C211F;--lima:#C7E96C;--lima2:#eef8d4}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--fundo);color:var(--texto);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:560px;margin:0 auto;padding:16px 14px 90px}
 header.topo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 14px}
 header.topo .marca{font-weight:700;font-size:15px;letter-spacing:.02em;color:var(--verde)}
@@ -74,3 +74,34 @@ header.topo .empresa{font-weight:400;font-size:12px;color:var(--suave)}
 .instrucoes ol{margin:10px 0 2px;padding-left:22px}
 .instrucoes li{margin:0 0 7px;font-size:14px;line-height:1.45}
 .instrucoes li:last-child{margin-bottom:0}
+
+/* ---- Padrão visual Gaia (grafite, lima e gelo; Montserrat): mesmo layout do panorama ---- */
+header.topo .marca{color:var(--grafite)}
+h1{font-weight:700}
+.cartao{border:0;background:var(--cartao)}
+.cartao h2{color:var(--grafite);font-size:15px;font-weight:700}
+input[type=time],input[type=number],input[type=text],input[type=date],textarea,select{border:1px solid var(--borda)!important;background:#fff;border-radius:10px}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--lima);border-color:var(--grafite)}
+.botao{background:var(--grafite);color:#fff;border-radius:12px}
+.botao.sec{background:#fff;color:var(--grafite);border:2px solid var(--grafite)}
+.botao.perigo{background:var(--vermelho)}
+.link-botao,.empresa-rodape a{color:var(--grafite)}
+.opcao{border:1px solid var(--borda);background:#fff;border-radius:10px}
+.opcao input{accent-color:var(--grafite)}
+.opcao:has(input:checked){border-color:var(--grafite);background:var(--lima2)}
+.etapa{background:var(--cartao);color:var(--suave)}
+.etapa.ativa{background:var(--lima);color:var(--grafite)}
+.etapa.feita{background:var(--verde2);color:var(--verde)}
+.pill{font-weight:600}
+.nina{border:0;background:var(--cartao);border-radius:12px}
+.nina-avatar{width:44px;height:44px;border:0}
+.instrucoes{background:var(--cartao);border:0;border-left:4px solid var(--lima);border-radius:12px}
+.instrucoes summary{color:var(--grafite)}
+.foto-area{border:2px dashed var(--borda);background:#fff}
+.barra span{background:var(--verde)}
+.rodape{background:#fff;border-top:1px solid var(--borda)}
+.sinal{font-weight:600;font-size:12px}
+.ola{display:flex;gap:12px;align-items:center;margin:4px 0 10px}
+.ola .nina-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:center 15%;flex:none;border:0}
+.ola h1{font-size:21px;margin:0}.ola .sub{margin:0;font-size:13px}
+.nina{display:block;padding:10px 12px;font-size:15px;margin:0 0 14px}

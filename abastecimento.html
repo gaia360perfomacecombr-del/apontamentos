@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f6b45">
+<meta name="theme-color" content="#1C211F">
 <title>Nina – Controle de diesel</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="estilo.css?v=31">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css?v=32">
 <style>
   .peca { border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; margin-top: 10px; }
   .peca:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
   .peca h3 { margin: 0 0 6px; font-size: 1rem; }
   .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .duas .campo { margin: 0; }
-  select { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }
+  select { width: 100%; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #e1e6e2; background: #fff; }
   .resultadosPeca { margin-top: 8px; max-height: 260px; overflow-y: auto; }
-  .itemPeca { display: block; width: 100%; text-align: left; font: inherit; padding: 11px 12px; margin: 0 0 6px; border: 1px solid #d6ddd8; border-radius: 10px; background: #f6f8f6; cursor: pointer; }
+  .itemPeca { display: block; width: 100%; text-align: left; font: inherit; padding: 11px 12px; margin: 0 0 6px; border: 1px solid #d6ddd8; border-radius: 10px; background: #F3F6F3; cursor: pointer; }
   .itemPeca:active { background: #e4ebe6; }
   .peca h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .tirar { font: inherit; font-size: .85rem; font-weight: normal; padding: 4px 8px; border: 1px solid #d0b0a8; border-radius: 8px; background: #fff; color: #8a3a2a; cursor: pointer; }
@@ -26,15 +27,15 @@
   .linhaTopo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .linhaTopo label { font-weight: bold; }
   .linhaPeca .campo { margin: 10px 0 0; }
-  .itemPeca.marcado { background: #e2efe6; border-color: #2f7a52; font-weight: 600; }
-  .suspensoPronto { display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 600; padding: 11px; border-radius: 10px; border: 0; background: #2f7a52; color: #fff; cursor: pointer; }
-  #data { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; }
+  .itemPeca.marcado { background: #eef8d4; border-color: #1C211F; font-weight: 600; }
+  .suspensoPronto { display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 600; padding: 11px; border-radius: 10px; border: 0; background: #1C211F; color: #fff; cursor: pointer; }
+  #data { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border: 1px solid #e1e6e2; border-radius: 10px; background: #fff; }
   .suspenso { position: relative; }
-  .suspensoBotao { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font: inherit; text-align: left; padding: 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; cursor: pointer; }
+  .suspensoBotao { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font: inherit; text-align: left; padding: 12px; border: 1px solid #e1e6e2; border-radius: 10px; background: #fff; cursor: pointer; }
   .suspensoBotao .vazio { color: #888; }
-  .suspensoBotao .seta { color: #4e6e5d; }
-  .suspensoPainel { margin-top: 6px; border: 1px solid #c9d4cc; border-radius: 10px; padding: 8px; background: #fbfcfb; }
-  .suspensoBusca { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; margin-bottom: 8px; }
+  .suspensoBotao .seta { color: #5b645f; }
+  .suspensoPainel { margin-top: 6px; border: 1px solid #e1e6e2; border-radius: 10px; padding: 8px; background: #fff; }
+  .suspensoBusca { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #e1e6e2; box-sizing: border-box; margin-bottom: 8px; }
   .suspensoLista { max-height: 240px; overflow-y: auto; }
   #maisPeca { width: 100%; margin-top: 4px; }
 </style>
@@ -51,9 +52,8 @@
   </div>
 
   <div id="tela" class="oculto">
-    <h1>Controle de diesel</h1>
-    <p class="sub" id="subtitulo"></p>
-    <div class="nina"><img class="nina-avatar" src="nina.webp" alt="Nina" width="56" height="56"><span id="ninaFala">Olá! Aqui é a Nina.</span></div>
+    <div class="ola"><img class="nina-avatar" src="nina.webp" alt="Nina" width="44" height="44"><div><h1>Controle de diesel</h1><p class="sub" id="subtitulo"></p></div></div>
+    <div class="nina"><span id="ninaFala">Olá! Aqui é a Nina.</span></div>
 
     <div id="avisoOffline" class="aviso atencao oculto">
       Sem sinal agora. Pode preencher normalmente: tudo fica guardado no celular e sobe sozinho quando o sinal voltar.
@@ -184,8 +184,8 @@
   <button class="botao" id="principal" type="button">Enviar</button>
 </div>
 
-<script src="config.js?v=31"></script>
-<script src="fila.js?v=31"></script>
-<script src="abastecimento.js?v=31"></script>
+<script src="config.js?v=32"></script>
+<script src="fila.js?v=32"></script>
+<script src="abastecimento.js?v=32"></script>
 </body>
 </html>
