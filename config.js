@@ -8,6 +8,8 @@
     SISTEMA: "Tarefas com a Nina",   // nome que o funcionário vê (Supervisor 2.0 fica só no material de venda)
     ASSISTENTE: "Nina",
     OPERADORA: "Gaia",               // quem opera a Nina para as empresas clientes
+    NINA_FONE: "(65) 99997-5132",    // WhatsApp oficial da Nina (envia os links). Não mostrar nos formulários.
+    NINA_WHATS: "5565999975132",
     FOTO_LADO_MAX: 1280,     // px do maior lado da foto depois de reduzida
     FOTO_QUALIDADE: 0.72,    // 0 a 1
     FOTO_IDADE_MAX_MIN: 30,  // foto tirada há mais tempo que isso é sinalizada
